@@ -829,6 +829,48 @@ body.ipod-on #app{visibility:hidden}
 .cf2-stage{flex:none;height:calc(var(--S) * 1.62)}
 .cf2-item{top:calc(var(--S) * 0.62)}
 .cf2-cap{margin-top:4px}
+
+/* =================== themes: light / dark / cover colours =================== */
+body{--ip-bg:#fff;--ip-fg:#111;--ip-sub:#8a8a8e;--ip-line:#f0f0f0;--ip-bar1:#fff;--ip-bar2:#efefef;--ip-barline:#d6d6d6;--ip-card:#f6f6f6;
+  --ip-acc:#2f6fd0;--ip-hl1:#7fc2fb;--ip-hl2:#3f97f0;--ip-hl3:#2a7fe4;--ip-np1:#fff;--ip-btn:#111;--ip-btnfg:#fff;--ip-prog:#111}
+body.ip-dark{--ip-bg:#111113;--ip-fg:#f2f2f7;--ip-sub:#8e8e93;--ip-line:#222225;--ip-bar1:#2c2c2f;--ip-bar2:#1c1c1e;--ip-barline:#000;--ip-card:#1c1c1e;
+  --ip-np1:#1c1c1e;--ip-btn:#f2f2f7;--ip-btnfg:#111;--ip-prog:#f2f2f7}
+.ip-screen,.ip-stack,.ip-page,.ip-page.np,.ip-split .ip-menu{background-color:var(--ip-bg);color:var(--ip-fg);transition:background-color .8s}
+.ipn{background:linear-gradient(var(--ip-np1),var(--ip-bg) 70%);color:var(--ip-fg)}
+.ip-bar{background:linear-gradient(var(--ip-bar1),var(--ip-bar2));border-bottom-color:var(--ip-barline)}
+.ip-title{color:var(--ip-fg)}
+.ip-back{color:var(--ip-acc)} .ip-back i{border-color:var(--ip-acc)}
+.ip-stat .pp,.ip-spk{fill:var(--ip-acc)}
+.ip-row{border-bottom-color:var(--ip-line);color:var(--ip-fg)}
+.ip-row .ip-l small,.ip-val,.ip-tile small,.ip-albmeta small,.ipn-txt span,.ipn-times,.ipn-of,.ip-no,.ip-sec,.ip-note,.ip-empty,.ip-more,.ipn-more{color:var(--ip-sub)}
+.ip-chev{border-color:var(--ip-sub)}
+.ip-row.hl,.ip-row:active{background:linear-gradient(var(--ip-hl1) 0%,var(--ip-hl2) 49%,var(--ip-hl3) 51%,var(--ip-hl2) 100%);color:#fff}
+@media (hover:hover){ .ip-row:hover{background:linear-gradient(var(--ip-hl1) 0%,var(--ip-hl2) 49%,var(--ip-hl3) 51%,var(--ip-hl2) 100%);color:#fff} }
+.ip-row.hl .ip-val,.ip-row.hl .ip-no,.ip-row.hl small,.ip-row.hl .ip-more,.ip-row:active .ip-more{color:#fff!important}
+.ip-row.hl .ip-spk{fill:#fff}
+.ip-head{background:var(--ip-card);color:var(--ip-sub);border-color:var(--ip-line)}
+.ip-albhead{background:linear-gradient(var(--ip-card),var(--ip-bg))}
+.ip-albmeta span{color:var(--ip-acc)}
+.ip-tile{color:var(--ip-fg)}
+.ip-pill{background:var(--ip-card);color:var(--ip-fg);border-color:var(--ip-line)}
+.ip-pill.dark{background:var(--ip-btn);color:var(--ip-btnfg);border-color:var(--ip-btn)}
+.ipn-b svg{fill:var(--ip-fg)}
+.ipn-b.sm svg{fill:var(--ip-sub)}
+.ipn-b.on svg{fill:var(--ip-acc)}
+.ipn-b.big{background:var(--ip-btn);transition:background-color .8s}
+.ipn-b.big svg{fill:var(--ip-btnfg)}
+.ipn-b em{color:var(--ip-acc)}
+.ipn-bar::before{background:var(--ip-line)}
+.ipn-fill,.ipn-knob{background:var(--ip-prog)}
+.ip-noart{background:linear-gradient(135deg,var(--ip-card),var(--ip-line))}
+body.ip-dark .ip-tile img,body.ip-dark .ip-bigcov,body.ip-dark .ip-th{box-shadow:0 8px 18px -8px rgba(0,0,0,.9),0 0 0 .5px rgba(255,255,255,.08)}
+body.ip-dark .ip-hero.empty{background:linear-gradient(135deg,#1c1c1e,#000)}
+/* sheets and notices follow the theme */
+body.ip-dark .sheet{background:rgba(30,30,32,.96);color:#f2f2f7;border-color:#000}
+body.ip-dark .pl-opt{background:#2c2c2e;color:#f2f2f7;border-color:#3a3a3c;box-shadow:none}
+body.ip-dark .pl-opt.danger{color:#ff6961}
+body.ip-dark .pl-new input{background:#1c1c1e;color:#f2f2f7;border-color:#3a3a3c}
+body.ip-dark .aqua.grey{background:#3a3a3c;color:#f2f2f7}
 </style>
 </head>
 <body>
@@ -2705,12 +2747,14 @@ const IPages = {
       return `<ul class="ip-menu">
         ${ipRow("Shuffle", 'data-do="shuf"', val(p.shuffle_state ? "On" : "Off"))}
         ${ipRow("Repeat", 'data-do="rep"', val(rep === "track" ? "One" : rep === "context" ? "All" : "Off"))}
+        ${ipRow("Appearance", 'data-do="theme"', val(TH.mode === "auto" ? "Auto" : TH.mode === "dark" ? "Dark" : "Light"))}
+        ${ipRow("Cover Colours", 'data-do="tint"', val(TH.tint ? "On" : "Off"), "Colour the app from the playing album")}
         ${ipRow("Add Music", 'data-do="add"', val("＋"))}
         ${ipRow("Classic View", 'data-do="classic"', chev)}
         ${ipRow("Songs", "", val(st.lib.length))}${ipRow("Albums", "", val(st.albums.size))}${ipRow("Playlists", "", val(st.playlists.length))}
       </ul><div class="ip-note">Your music is stored on this device.</div>`;
     },
-    key(){ const p = st.player || {}; return [p.shuffle_state, p.repeat_state, st.lib.length, st.playlists.length].join("|"); }
+    key(){ const p = st.player || {}; return [p.shuffle_state, p.repeat_state, st.lib.length, st.playlists.length, TH.mode, TH.tint].join("|"); }
   }
 };
 function ipEmpty(){ return `<div class="ip-empty">No music yet.<br><button class="ip-pill dark" data-do="add">＋ Add Music</button><br><small>Pick songs from Files: MP3, M4A/AAC, WAV and more.</small></div>`; }
@@ -2827,6 +2871,8 @@ function ipDo(what){
     case "shuf": $("#shufBtn").click(); return setTimeout(() => ipRefresh(true), 60);
     case "rep": $("#repBtn").click(); return setTimeout(() => ipRefresh(true), 60);
     case "classic": return ipSetOn(false);
+    case "theme": themeCycle(); return ipRefresh(true);
+    case "tint": tintToggle(); return ipRefresh(true);
   }
 }
 function ipSetOn(on){
@@ -2901,7 +2947,8 @@ function bindIpod(){
   const _side = renderSide, _table = renderTable, _np = renderNowPlaying, _lcd = renderLcd;
   renderSide = function(){ _side(); if (!IP.on) $("#lib").insertAdjacentHTML("beforeend", `<li data-ipod="1"><svg><use href="#i-note"/></svg><span>iPod View</span></li>`); ipRefresh(); };
   renderTable = function(){ _table(); ipRefresh(); };
-  renderNowPlaying = function(){ _np(); ipRefresh(); };
+  let lastThemeUri = null;
+  renderNowPlaying = function(){ _np(); ipRefresh(); const u = st.player && st.player.item && st.player.item.uri; if (u !== lastThemeUri) { lastThemeUri = u; themeApply(); } };
   renderLcd = function(){ _lcd(); if (IP.on) ipTick(); };
   $("#lib").addEventListener("click", e => { if (e.target.closest("[data-ipod]")) { e.stopPropagation(); ipSetOn(true); } }, true);
   $("#plSheet").addEventListener("click", () => setTimeout(() => ipRefresh(true), 400));
@@ -3051,8 +3098,83 @@ function bindCoverFlow(){
   }, true);
 }
 
+/* ---------------- appearance: dark mode + colours from the album cover ---------------- */
+const TH = { mode: store.get("om_theme") || "light", tint: store.get("om_tint") === "1", cache: new Map(), url: null };
+const darkMq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+const isDark = () => TH.mode === "dark" || (TH.mode === "auto" && darkMq && darkMq.matches);
+function coverColor(url){
+  if (TH.cache.has(url)) return Promise.resolve(TH.cache.get(url));
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = c.height = 32;
+        const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, 32, 32);
+        const d = g.getImageData(0, 0, 32, 32).data, buckets = new Map();
+        let ar = 0, ag = 0, ab = 0, n = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], gg = d[i + 1], b = d[i + 2]; ar += r; ag += gg; ab += b; n++;
+          const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), sat = mx ? (mx - mn) / mx : 0, lum = (mx + mn) / 510;
+          if (lum < 0.12 || lum > 0.93) continue;
+          const key = (r >> 5) << 6 | (gg >> 5) << 3 | (b >> 5);
+          const e = buckets.get(key) || { r: 0, g: 0, b: 0, n: 0, w: 0 };
+          e.r += r; e.g += gg; e.b += b; e.n++; e.w += 0.3 + sat * 1.7;       // favour colourful, common colours
+          buckets.set(key, e);
+        }
+        let best = null; buckets.forEach(e => { if (!best || e.w > best.w) best = e; });
+        const col = best && best.n > 8 ? [best.r / best.n, best.g / best.n, best.b / best.n] : [ar / n, ag / n, ab / n];
+        TH.cache.set(url, col); res(col);
+      } catch(e) { res(null); }
+    };
+    im.onerror = () => res(null);
+    im.src = url;
+  });
+}
+function rgbToHsl([r, g, b]){
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn, s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+const hsl = (h, s, l) => `hsl(${h.toFixed(0)} ${(Math.max(0, Math.min(1, s)) * 100).toFixed(0)}% ${(Math.max(0, Math.min(1, l)) * 100).toFixed(0)}%)`;
+const TINT_VARS = ["--ip-bg","--ip-bar1","--ip-bar2","--ip-barline","--ip-line","--ip-card","--ip-acc","--ip-hl1","--ip-hl2","--ip-hl3","--ip-np1","--ip-btn","--ip-btnfg","--ip-prog"];
+function themeClear(){ TINT_VARS.forEach(v => document.body.style.removeProperty(v)); document.body.classList.remove("ip-tinted"); }
+async function themeApply(){
+  const dark = isDark(), b = document.body;
+  b.classList.toggle("ip-dark", dark);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#000000";
+  const it = st.player && st.player.item, url = TH.tint && it ? bestImg(it.album ? it.album.images : []) : "";
+  if (!url) { TH.url = null; return themeClear(); }
+  TH.url = url;
+  const col = await coverColor(url);
+  if (TH.url !== url || !col) return;
+  let [h, s] = rgbToHsl(col);
+  const grey = s < 0.12; if (grey) s = 0.08;                      // black-and-white covers stay calm
+  const S = (x, k) => grey ? 0.06 : x * k;
+  const set = (k, v) => b.style.setProperty(k, v);
+  if (dark) {
+    set("--ip-bg", hsl(h, S(s, .35), .085)); set("--ip-bar1", hsl(h, S(s, .3), .17)); set("--ip-bar2", hsl(h, S(s, .3), .12));
+    set("--ip-barline", hsl(h, S(s, .3), .05)); set("--ip-line", hsl(h, S(s, .25), .14)); set("--ip-card", hsl(h, S(s, .3), .12));
+    set("--ip-acc", hsl(h, grey ? 0 : Math.max(s, .5), grey ? .8 : .66)); set("--ip-np1", hsl(h, S(s, .55), .24));
+  } else {
+    set("--ip-bg", hsl(h, S(s, .45), .965)); set("--ip-bar1", hsl(h, S(s, .4), .98)); set("--ip-bar2", hsl(h, S(s, .4), .91));
+    set("--ip-barline", hsl(h, S(s, .3), .8)); set("--ip-line", hsl(h, S(s, .3), .9)); set("--ip-card", hsl(h, S(s, .4), .925));
+    set("--ip-acc", hsl(h, grey ? 0 : Math.max(s, .5), grey ? .25 : .4)); set("--ip-np1", hsl(h, S(s, .7), .84));
+  }
+  const L = dark ? .55 : .5, hs = grey ? 0 : Math.max(s, .55);
+  set("--ip-hl1", hsl(h, hs, L + .2)); set("--ip-hl2", hsl(h, hs, L + .06)); set("--ip-hl3", hsl(h, hs, L - .02));
+  set("--ip-btn", hsl(h, grey ? 0 : Math.max(s, .5), grey ? (dark ? .92 : .1) : dark ? .62 : .38));
+  set("--ip-btnfg", grey && dark ? "#111" : "#fff"); set("--ip-prog", "var(--ip-acc)");
+  b.classList.add("ip-tinted");
+}
+if (darkMq && darkMq.addEventListener) darkMq.addEventListener("change", () => { if (TH.mode === "auto") themeApply(); });
+function themeCycle(){ TH.mode = TH.mode === "light" ? "dark" : TH.mode === "dark" ? "auto" : "light"; store.set("om_theme", TH.mode); themeApply(); }
+function tintToggle(){ TH.tint = !TH.tint; store.set("om_tint", TH.tint ? "1" : "0"); themeApply(); if (TH.tint && !(st.player && st.player.item)) toast("Play a song to see its colours"); }
+
 async function start(){
-  bind(); bindNp(); bindPress(); bindLens(); bindShelf(); bindGestures(); bindMusic(); bindWrapped(); bindIpod(); bindCoverFlow();
+  bind(); bindNp(); bindPress(); bindLens(); bindShelf(); bindGestures(); bindMusic(); bindWrapped(); bindIpod(); bindCoverFlow(); themeApply();
   renderLcd();
   setInterval(renderLcd, 250);
   setInterval(() => { st.lineToggle++; }, 5000);
