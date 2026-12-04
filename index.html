@@ -733,6 +733,12 @@ body.ipod-on #app{visibility:hidden}
 /* record shelf and artist wall inside a page */
 .ip-host{height:100%}
 .ip-host .shelfv{display:block!important;height:100%;min-height:100%}
+
+.ipn-cover{touch-action:pan-y;will-change:transform}
+.ipn-ghost{position:absolute;top:0;width:100%;height:100%;pointer-events:none}
+.ipn-ghost img{width:100%;height:100%;object-fit:cover;display:block;box-shadow:0 6px 14px rgba(0,0,0,.35);background:#eee}
+.ipn-main{overflow:visible}
+.ipn{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -890,7 +896,7 @@ const SCOPES = [
 // Inside the Old Tunes iPhone app, the native shell sets window.OT_NATIVE and runs Spotify sign-in in the
 // system sign-in sheet. Spotify sends the result to this page (the https address you registered); when the
 // sign-in was started by the app, this page just hands the result straight back to the app.
-const BUILD = "20261204234451";      // changes with every update; used to pick up new versions straight away
+const BUILD = "20261204235051";      // changes with every update; used to pick up new versions straight away
 const NATIVE = window.OT_NATIVE || null;
 const BOUNCE = (() => {
   const p = new URLSearchParams(location.search);
@@ -2264,7 +2270,8 @@ function dragTracker(el, { accept, onStart, onMove, onEnd }){
   const end = e => {
     if (!g || e.pointerId !== g.id) return;
     const gg = g; g = null;
-    if (gg.mode) { onEnd && onEnd(gg, e.clientX - gg.x, e.clientY - gg.y, e.type === "pointercancel"); }
+    // use the last position the finger moved to: some browsers report the lift point unreliably
+    if (gg.mode) { onEnd && onEnd(gg, gg.lx - gg.x, gg.ly - gg.y, e.type === "pointercancel"); }
   };
   el.addEventListener("pointerup", end);
   el.addEventListener("pointercancel", end);
@@ -2456,7 +2463,7 @@ const IPages = {
           <button class="ipn-b" data-do="next" aria-label="Next"><svg><use href="#i-next"/></svg></button>
           <button class="ipn-b sm${p.repeat_state && p.repeat_state !== "off" ? " on" : ""}" data-do="rep" aria-label="Repeat"><svg><use href="#i-repeat"/></svg>${p.repeat_state === "track" ? "<em>1</em>" : ""}</button>
         </div>
-        <div class="ipn-hint">Swipe the cover to skip · tap it for Cover Flow</div>
+        <div class="ipn-hint">Drag the cover to change song · tap it for Cover Flow</div>
       </div>`;
     },
     key(){ const p = st.player; return p && p.item ? p.item.uri + "|" + p.shuffle_state + "|" + p.repeat_state + "|" + (st.playList ? st.playList.tracks.length : 0) : "-"; },
@@ -2599,6 +2606,18 @@ function ipTick(){
   const pp = $("#ipPP"); if (pp) pp.setAttribute("href", p.is_playing ? "#i-pause" : "#i-play");
 }
 
+/* ---------- skip straight to a song in the playing list ---------- */
+function ipSkipTo(t){
+  const p = st.player, pl = st.playList; if (!p || !pl) return;
+  setPlayer({ ...p, progress_ms: 0, is_playing: true,
+    item: { name: t.name, uri: t.uri, duration_ms: t.dur || 0, artists: [{ name: t.artist }], album: { name: t.album || "", images: t.img ? [{ url: t.img, width: 640 }] : [] } } }, true);
+  st.pendingUri = t.uri; st.pendingUntil = Date.now() + 6000;
+  if (st.demo) { st.pendingUri = null; return; }
+  activateSdk();
+  if (pl.uri && /^spotify:(playlist|album):/.test(pl.uri)) play({ context_uri: pl.uri, offset: { uri: t.uri } });
+  else { const i = pl.tracks.indexOf(t); play({ uris: pl.tracks.slice(Math.max(0, i - 50), i + 50).map(x => x.uri), offset: { uri: t.uri } }); }
+}
+
 /* ---------- actions ---------- */
 function ipDo(what, row){
   const top = IP.stack[IP.stack.length - 1];
@@ -2671,15 +2690,44 @@ function bindIpod(){
       swallowNextClick();
     }
   });
-  // now playing: swipe the cover to skip
+  // now playing: drag the cover sideways like a strip; the neighbouring song's cover comes along with it
   dragTracker(stack, {
     accept: e => !!e.target.closest(".ipn-cover"),
-    onStart: g => { if (g.mode !== "h") return false; g.c = $(".ipn-cover"); g.c.style.transition = "none"; },
-    onMove: (g, dx) => { g.c.style.transform = `translateX(${dx * 0.5}px) rotate(${dx * 0.02}deg)`; },
-    onEnd: (g, dx) => {
-      g.c.style.transition = "transform .25s ease-out"; g.c.style.transform = "";
-      if (Math.abs(dx) > 50) ipDo(dx < 0 ? "next" : "prev");
+    onStart: g => {
+      if (g.mode !== "h") return false;
+      g.c = $(".ipn-cover"); g.t = $(".ipn-txt"); g.w = g.c.offsetWidth + 18;
+      const it = ipPlaying(), list = st.playList && st.playList.tracks, i = list && it ? list.findIndex(t => t.uri === it.uri) : -1;
+      g.nb = { "1": i >= 0 ? list[i + 1] : null, "-1": i > 0 ? list[i - 1] : null };
+      for (const d of ["1", "-1"]) {           // ghost covers either side
+        const t = g.nb[d]; if (!t) continue;
+        const gh = document.createElement("div"); gh.className = "ipn-ghost";
+        gh.style.left = (d === "1" ? g.w : -g.w) + "px";
+        gh.innerHTML = t.img ? `<img src="${esc(t.img)}" alt="">` : "";
+        g.c.appendChild(gh);
+      }
+      g.c.style.transition = "none"; g.t.style.transition = "none";
+    },
+    onMove: (g, dx) => {
+      const dir = dx < 0 ? "1" : "-1";
+      const x = g.nb[dir] ? dx : dx * 0.25;    // resist where there's no song to go to
+      g.tx = x;
+      g.c.style.transform = `translateX(${x}px)`;
+      g.t.style.opacity = String(Math.max(0, 1 - Math.abs(x) / (g.w * 0.6)));
+    },
+    onEnd: (g, dx, dy, cancelled) => {
+      const dir = dx < 0 ? 1 : -1, target = g.nb[String(dir)];
+      const go = !cancelled && target && (Math.abs(dx) > g.w * 0.3 || Math.abs(g.vx) > 0.45);
+      const dist = go ? -dir * g.w : 0, rem = Math.abs(dist - (g.tx || 0));
+      const ms = Math.max(140, Math.min(300, rem / Math.max(0.6, Math.abs(g.vx)) ));
+      g.c.style.transition = `transform ${ms}ms cubic-bezier(.2,.8,.25,1)`;
+      g.t.style.transition = `opacity ${ms}ms`;
+      g.c.style.transform = `translateX(${dist}px)`;
+      g.t.style.opacity = go ? "0" : "1";
       swallowNextClick();
+      setTimeout(() => {
+        if (go) ipSkipTo(target);
+        else { g.c.querySelectorAll(".ipn-ghost").forEach(x => x.remove()); g.c.style.transition = ""; }
+      }, ms);
     }
   });
   // scrub the progress bar
