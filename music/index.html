@@ -778,6 +778,57 @@ body.ipod-on #app{visibility:hidden}
 .ip-hero.empty .ip-hero-cap{top:0;bottom:0;justify-content:center;align-items:center;text-align:center}
 .ip-hero.empty .ip-hero-cap b{font-size:30px;color:#fff}
 .ip-hero.empty::after{display:none}
+
+/* =================== Cover Flow (album browser) =================== */
+.cflow{position:fixed;inset:0;z-index:28;display:none;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(ellipse 90% 55% at 50% 42%,#2a2a2d 0%,#0b0b0c 60%,#000 100%);
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 12px) env(safe-area-inset-left)}
+.cflow.show{display:flex}
+.cf2-x{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);z-index:2000;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer}
+.cf2-stage{position:relative;flex:1;min-height:0}
+.cf2-item{position:absolute;left:50%;top:44%;width:var(--S);height:var(--S);margin:calc(var(--S) / -2) 0 0 calc(var(--S) / -2);
+  transform-style:preserve-3d;will-change:transform;cursor:pointer}
+.cf2-card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.8,.25,1)}
+.cf2-front,.cf2-back{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:3px;overflow:hidden}
+.cf2-front{box-shadow:0 0 0 .5px rgba(255,255,255,.15)}
+.cf2-front img,.cf2-front .ip-noart{width:100%;height:100%;object-fit:cover;display:grid}
+.cf2-back{transform:rotateY(180deg);background:linear-gradient(#f7f7f7,#e9e9e9);color:#111;display:flex;flex-direction:column;cursor:default}
+.cf2-item.flip{z-index:3000!important}
+.cf2-item.flip .cf2-card{transform:rotateY(180deg) scale(1.32)}
+.cf2-bh{padding:10px 12px 8px;background:linear-gradient(#fdfdfd,#e2e2e2);border-bottom:1px solid #bcbcbc;cursor:pointer}
+.cf2-bh b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf2-bh span{display:block;font-size:11px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf2-tr{list-style:none;margin:0;padding:0;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.cf2-tr li{display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:12px;border-bottom:1px solid #e0e0e0;cursor:pointer}
+.cf2-tr li:nth-child(even){background:#eef3fb}
+.cf2-tr li em{font-style:normal;color:#888;width:16px;text-align:right;font-size:11px}
+.cf2-tr li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.cf2-tr li small{color:#888;font-size:11px}
+.cf2-tr li.on,.cf2-tr li:active{background:linear-gradient(#7fc2fb,#3f97f0 49%,#2a7fe4 51%,#3d8fe9);color:#fff}
+.cf2-tr li.on em,.cf2-tr li.on small,.cf2-tr li:active em,.cf2-tr li:active small{color:#fff}
+.cf2-bb{display:flex;gap:6px;padding:7px 10px;border-top:1px solid #c9c9c9;background:#f2f2f2}
+.cf2-bb button{flex:1;border:0;border-radius:999px;padding:6px 0;font:600 12px/1 inherit;cursor:pointer;background:#e3e3e3;color:#111}
+.cf2-bb button:first-child{background:#111;color:#fff}
+.cf2-refl{position:absolute;left:0;right:0;top:100%;height:50%;margin-top:2px;overflow:hidden;pointer-events:none;opacity:.28;
+  -webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%);transition:opacity .4s}
+.cf2-refl img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;transform:scaleY(-1)}
+.cflow.flipped .cf2-refl{opacity:0}
+.cflow.flipped .cf2-item:not(.flip){opacity:.35!important;transition:opacity .4s}
+.cf2-cap{flex:none;text-align:center;padding:0 24px;min-height:62px;display:flex;flex-direction:column;gap:2px}
+.cf2-cap b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf2-cap span{font-size:14px;color:#a8a8ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf2-cap small{font-size:11px;color:#6e6e73;margin-top:4px}
+.cf2-scrub{flex:none;width:min(76%,420px);margin:8px auto 0;-webkit-appearance:none;appearance:none;height:18px;background:transparent;touch-action:none}
+.cf2-scrub::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(#3b3b3e,#232325);border:1px solid #444}
+.cf2-scrub::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:14px;margin-top:-5px;border-radius:7px;background:linear-gradient(#dcdcdc,#8f8f8f);border:1px solid #555}
+.cf2-scrub::-moz-range-track{height:6px;border-radius:3px;background:#333}
+.cf2-scrub::-moz-range-thumb{width:44px;height:12px;border-radius:7px;background:#bbb}
+
+.cflow{justify-content:center}
+.cf2-stage{flex:none;height:calc(var(--S) * 1.62)}
+.cf2-item{top:calc(var(--S) * 0.62)}
+.cf2-cap{margin-top:4px}
 </style>
 </head>
 <body>
@@ -895,6 +946,7 @@ body.ipod-on #app{visibility:hidden}
   </div>
 </div>
 
+<div id="cflow" class="cflow" aria-label="Cover Flow"></div>
 <div id="toast"></div>
 <div id="wrapv" class="wrapv" aria-label="Wrapped"></div>
 <div class="sheet" id="wrReady" role="dialog" aria-label="Wrapped ready"></div>
@@ -2530,7 +2582,7 @@ const IPages = {
       const empty = !st.lib.length;
       const rows = empty ? [ipRow("Add Music", 'data-do="add"', `<span class="ip-val">＋</span>`)] : [];
       rows.push(ipRow("Albums", 'data-go="albums"', chev), ipRow("Artists", 'data-go="artists"', chev), ipRow("Songs", 'data-go="songs"', chev),
-        ipRow("Playlists", 'data-go="playlists"', chev), ipRow("Shuffle Songs", 'data-do="shufall"'), ipRow("Wrapped", 'data-go="wrapped"', chev));
+        ipRow("Playlists", 'data-go="playlists"', chev), ipRow("Cover Flow", 'data-do="flow"'), ipRow("Shuffle Songs", 'data-do="shufall"'), ipRow("Wrapped", 'data-go="wrapped"', chev));
       if (ipPlaying()) rows.push(ipRow("Now Playing", 'data-go="np"', chev));
       if (!empty) rows.push(ipRow("Add Music", 'data-do="add"', `<span class="ip-val">＋</span>`));
       rows.push(ipRow("Settings", 'data-go="settings"', chev));
@@ -2760,7 +2812,8 @@ function ipDo(what){
   switch (what) {
     case "add": return pickFiles();
     case "hero": return ipPlaying() ? ipPush("np") : (st.lib.length ? ipPush("albums") : pickFiles());
-    case "coverflow": return openNp();
+    case "coverflow": { const t = engineTrack(); return cf2Open(t ? t.akey : null); }
+    case "flow": { const t = engineTrack(); return cf2Open(t ? t.akey : null); }
     case "shufall": return ipPlayList(sourceFor("liked").tracks, null, true, "local:library");
     case "playalbum": case "shufalbum": { const a = st.albums.get(top.arg); if (a) ipPlayList(a.tracks, 0, what === "shufalbum", a.uri); return; }
     case "playartist": case "shufartist": { const a = artistsList().find(x => x.name.toLowerCase() === top.arg); if (a) ipPlayList(a.albums.flatMap(x => x.tracks), 0, what === "shufartist"); return; }
@@ -2861,8 +2914,145 @@ function bindIpod(){
   if (!IP.on) renderSide();
 }
 
+/* =================== Cover Flow: browse your albums by flipping through covers ===================
+   Flick to move through every album; tap the middle album to flip it and see its songs; tap a song to play. */
+const CF2 = { albums: [], pos: 0, v: 0, target: 0, drag: false, settle: false, raf: 0, last: 0, els: new Map(), S: 240, flipped: false, open: false };
+function cfAlbums(){ return albumsSorted(); }
+function cf2Open(startId){
+  CF2.albums = cfAlbums();
+  if (!CF2.albums.length) return toast("Add some music first.");
+  const ov = $("#cflow");
+  ov.innerHTML = `<button class="cf2-x" aria-label="Close">✕</button><div class="cf2-stage" id="cf2Stage"></div>
+    <div class="cf2-cap" id="cf2Cap"></div><input class="cf2-scrub" id="cf2Scrub" type="range" min="0" max="${CF2.albums.length - 1}" step="1" aria-label="Albums">`;
+  ov.className = "cflow show"; CF2.open = true; CF2.flipped = false; CF2.capKey = ""; CF2.els.clear();
+  let i = startId ? CF2.albums.findIndex(a => a.id === startId) : -1;
+  if (i < 0) i = Math.floor((CF2.albums.length - 1) / 2);
+  CF2.pos = CF2.target = i; CF2.v = 0;
+  cf2Size(); cf2Layout(); cf2Caption();
+}
+function cf2Close(){ CF2.open = false; cancelAnimationFrame(CF2.raf); CF2.raf = 0; $("#cflow").classList.remove("show"); $("#cflow").innerHTML = ""; CF2.els.clear(); }
+function cf2Size(){
+  const st_ = $("#cf2Stage");
+  CF2.S = Math.round(Math.max(140, Math.min(window.innerWidth * 0.56, window.innerHeight * 0.4, 340)));
+  st_.style.setProperty("--S", CF2.S + "px");
+}
+function cf2El(k){
+  let el = CF2.els.get(k); if (el) return el;
+  const a = CF2.albums[k];
+  el = document.createElement("div"); el.className = "cf2-item"; el.dataset.k = k;
+  el.innerHTML = `<div class="cf2-card"><div class="cf2-front">${cov(a.img)}</div><div class="cf2-back"></div></div>
+    <div class="cf2-refl">${a.img ? `<img src="${esc(a.img)}" alt="">` : ""}</div>`;
+  $("#cf2Stage").appendChild(el); CF2.els.set(k, el); return el;
+}
+function cf2Layout(){
+  const n = CF2.albums.length, S = CF2.S, lo = Math.max(0, Math.floor(CF2.pos) - 7), hi = Math.min(n - 1, Math.ceil(CF2.pos) + 7);
+  CF2.els.forEach((el, k) => { if (k < lo || k > hi) { el.remove(); CF2.els.delete(k); } });
+  for (let k = lo; k <= hi; k++) {
+    const el = cf2El(k), d = k - CF2.pos, ad = Math.abs(d), sg = Math.sign(d), t = Math.min(1, ad);
+    // classic Cover Flow: the middle cover faces you, the rest stand at an angle, packed closely
+    const x = ad <= 1 ? d * S * 0.62 : sg * (S * 0.62 + (ad - 1) * S * 0.22);
+    const rot = -sg * 72 * t, z = -S * 0.55 * t;
+    el.style.transform = `translateX(${x.toFixed(1)}px) perspective(${S * 3}px) translateZ(${z.toFixed(1)}px) rotateY(${rot.toFixed(2)}deg)`;
+    el.style.zIndex = String(1000 - Math.round(ad * 10));
+    el.style.opacity = ad > 6 ? String(Math.max(0, 7 - ad)) : "1";
+    el.classList.toggle("mid", ad < 0.5);
+  }
+  const sc = $("#cf2Scrub"); if (sc && !CF2.scrubbing) sc.value = String(Math.round(CF2.pos));
+}
+function cf2Caption(){
+  const a = CF2.albums[Math.round(Math.max(0, Math.min(CF2.albums.length - 1, CF2.pos)))]; if (!a) return;
+  const key = a.id + CF2.flipped; if (CF2.capKey === key) return; CF2.capKey = key;
+  $("#cf2Cap").innerHTML = `<b>${esc(a.name)}</b><span>${esc(a.artist)}</span><small>${CF2.flipped ? "Tap a song to play · tap the title to flip back" : "Tap the cover to see its songs"}</small>`;
+}
+function cf2Kick(){ if (!CF2.raf) { CF2.last = performance.now(); CF2.raf = requestAnimationFrame(cf2Tick); } }
+function cf2Tick(now){
+  const dt = Math.min(0.034, Math.max(0.001, (now - CF2.last) / 1000)); CF2.last = now;
+  let busy = CF2.drag;
+  if (!CF2.drag && CF2.settle) {
+    const k = 140, c = 2 * Math.sqrt(k);
+    CF2.v += (-k * (CF2.pos - CF2.target) - c * CF2.v) * dt; CF2.pos += CF2.v * dt;
+    if (Math.abs(CF2.pos - CF2.target) < 0.002 && Math.abs(CF2.v) < 0.03) { CF2.pos = CF2.target; CF2.v = 0; CF2.settle = false; } else busy = true;
+  }
+  cf2Layout(); cf2Caption();
+  CF2.raf = busy ? requestAnimationFrame(cf2Tick) : 0;
+}
+function cf2Go(k, v){ CF2.target = Math.max(0, Math.min(CF2.albums.length - 1, k)); if (v !== undefined) CF2.v = v; CF2.settle = true; cf2Kick(); }
+
+/* flip the middle album to its back: the track list */
+function cf2Flip(on){
+  const k = Math.round(CF2.pos), el = CF2.els.get(k); if (!el) return;
+  CF2.flipped = on; CF2.capKey = "";
+  $("#cflow").classList.toggle("flipped", on);
+  if (on) {
+    const a = CF2.albums[k], uri = ipPlaying() && st.player.item.uri;
+    el.querySelector(".cf2-back").innerHTML = `<div class="cf2-bh" data-cf="unflip"><b>${esc(a.name)}</b><span>${esc(a.artist)}${a.year ? " · " + esc(a.year) : ""}</span></div>
+      <ol class="cf2-tr">${a.tracks.map((t, i) => `<li data-cft="${i}" class="${t.uri === uri ? "on" : ""}"><em>${t.trackNo || i + 1}</em><span>${esc(t.name)}</span><small>${fmt(t.dur)}</small></li>`).join("")}</ol>
+      <div class="cf2-bb"><button data-cf="play">▶ Play</button><button data-cf="shuf">Shuffle</button></div>`;
+    el.classList.add("flip");
+  } else CF2.els.forEach(e => e.classList.remove("flip"));
+  cf2Caption();
+}
+function bindCoverFlow(){
+  const ov = $("#cflow");
+  let id = null, sx = 0, sy = 0, sp = 0, moved = false, lx = 0, lt = 0, vel = 0, mode = null;
+  ov.addEventListener("pointerdown", e => {
+    if (e.target.closest(".cf2-x,.cf2-scrub") || (CF2.flipped && e.target.closest(".cf2-back"))) return;
+    id = e.pointerId; sx = lx = e.clientX; sy = e.clientY; sp = CF2.pos; moved = false; mode = null; lt = performance.now(); vel = 0;
+  });
+  ov.addEventListener("pointermove", e => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!mode) { if (Math.hypot(dx, dy) < 8) return; mode = Math.abs(dx) > Math.abs(dy) ? "h" : "v"; moved = true;
+      if (mode === "h") { if (CF2.flipped) cf2Flip(false); CF2.drag = true; CF2.settle = false; try { ov.setPointerCapture(id); } catch(_){} cf2Kick(); } }
+    if (mode === "h") {
+      const now = performance.now(), dt = Math.max(1, now - lt); vel = 0.6 * vel + 0.4 * (e.clientX - lx) / dt; lx = e.clientX; lt = now;
+      let p = sp - dx / (CF2.S * 0.32);                      // packed covers: a short drag moves several albums
+      const hi = CF2.albums.length - 1; if (p < 0) p *= 0.3; if (p > hi) p = hi + (p - hi) * 0.3;
+      CF2.pos = p;
+    } else if (mode === "v" && dy > 0 && !CF2.flipped) ov.style.transform = `translateY(${dy}px)`;
+  });
+  const end = e => {
+    if (e.pointerId !== id) return; id = null;
+    const dy = e.clientY - sy;
+    if (mode === "v") { ov.style.transition = "transform .25s"; ov.style.transform = ""; setTimeout(() => ov.style.transition = "", 260); if (dy > 110) cf2Close(); return; }
+    if (mode === "h") {
+      CF2.drag = false; if (performance.now() - lt > 90) vel = 0;
+      const v0 = Math.max(-40, Math.min(40, -vel * 1000 / (CF2.S * 0.32)));
+      cf2Go(Math.round(CF2.pos + v0 * 0.28), v0); return;
+    }
+    if (!moved && e.type === "pointerup") {          // a tap
+      const it = document.elementFromPoint(e.clientX, e.clientY), item = it && it.closest(".cf2-item");
+      if (!item) return CF2.flipped && cf2Flip(false);
+      const k = +item.dataset.k;
+      if (k === Math.round(CF2.pos) && Math.abs(CF2.pos - k) < 0.05) cf2Flip(!CF2.flipped);
+      else { if (CF2.flipped) cf2Flip(false); cf2Go(k, 0); }
+    }
+  };
+  ov.addEventListener("pointerup", end); ov.addEventListener("pointercancel", end);
+  ov.addEventListener("click", e => {
+    if (e.target.closest(".cf2-x")) return cf2Close();
+    const a = CF2.albums[Math.round(CF2.pos)]; if (!a) return;
+    const tr = e.target.closest("[data-cft]"), b = e.target.closest("[data-cf]");
+    if (tr) { ipPlayList(a.tracks, +tr.dataset.cft, false, a.uri); ov.querySelectorAll(".cf2-tr li").forEach(l => l.classList.toggle("on", l === tr)); return; }
+    if (!b) return;
+    if (b.dataset.cf === "unflip") cf2Flip(false);
+    else if (b.dataset.cf === "play") { ipPlayList(a.tracks, 0, false, a.uri); cf2Close(); }
+    else if (b.dataset.cf === "shuf") { ipPlayList(a.tracks, null, true, a.uri); cf2Close(); }
+  });
+  ov.addEventListener("input", e => { if (e.target.id !== "cf2Scrub") return; CF2.scrubbing = true; if (CF2.flipped) cf2Flip(false); cf2Go(+e.target.value); });
+  ov.addEventListener("change", e => { if (e.target.id === "cf2Scrub") CF2.scrubbing = false; });
+  window.addEventListener("resize", () => { if (CF2.open) { cf2Size(); cf2Layout(); } });
+  document.addEventListener("keydown", e => {
+    if (!CF2.open) return;
+    if (e.key === "Escape") { e.stopImmediatePropagation(); CF2.flipped ? cf2Flip(false) : cf2Close(); }
+    else if (e.key === "ArrowRight") { e.stopImmediatePropagation(); cf2Go(Math.round(CF2.target) + 1); }
+    else if (e.key === "ArrowLeft") { e.stopImmediatePropagation(); cf2Go(Math.round(CF2.target) - 1); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cf2Flip(!CF2.flipped); }
+  }, true);
+}
+
 async function start(){
-  bind(); bindNp(); bindPress(); bindLens(); bindShelf(); bindGestures(); bindMusic(); bindWrapped(); bindIpod();
+  bind(); bindNp(); bindPress(); bindLens(); bindShelf(); bindGestures(); bindMusic(); bindWrapped(); bindIpod(); bindCoverFlow();
   renderLcd();
   setInterval(renderLcd, 250);
   setInterval(() => { st.lineToggle++; }, 5000);
