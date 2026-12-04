@@ -511,6 +511,88 @@ footer{background:var(--metal);border-top:1px solid #7b7b7b;display:flex;align-i
 #scrim{touch-action:none}
 .albumv{touch-action:pan-y}
 #lcd{touch-action:none}
+
+/* =================== Wrapped =================== */
+.wr-list{display:flex;flex-direction:column;gap:12px;padding:14px 18px 0}
+.wr-h{margin:14px 2px 0;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8e8e93}
+.wr-card{display:flex;gap:14px;align-items:center;padding:12px;border-radius:16px;border:.5px solid rgba(255,255,255,.1);
+  background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.03));color:#f5f5f7;text-align:left;cursor:pointer;font:inherit}
+.wr-card.big{background:linear-gradient(135deg,#ff4f8b,#7b2ff7 55%,#1db9d1);border:0;padding:16px}
+.wr-card:disabled{opacity:.45;cursor:default}
+.wr-card:active:not(:disabled){transform:scale(.98)}
+.wr-cov{flex:none;width:64px;height:64px;border-radius:8px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.3)}
+.wr-card.big .wr-cov{width:84px;height:84px}
+.wr-cov img{width:100%;height:100%;object-fit:cover;display:block}
+.wr-cov img:only-child{grid-column:1/3;grid-row:1/3}
+.wr-cov svg{grid-column:1/3;width:50%;height:50%;margin:auto;fill:rgba(255,255,255,.4)}
+.wr-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wr-txt b{font-size:17px}.wr-card.big .wr-txt b{font-size:21px}
+.wr-txt span{font-size:13px;opacity:.85}
+.wr-txt small{font-size:12px;opacity:.65}
+
+.wrapv{position:fixed;inset:0;z-index:35;color:#fff;display:none;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;
+  padding:calc(env(safe-area-inset-top) + 10px) 22px calc(env(safe-area-inset-bottom) + 24px)}
+.wrapv.show{display:flex;flex-direction:column}
+.wrapv.g1{background:linear-gradient(160deg,#1d1d1f,#3a1c71 50%,#d76d77)}
+.wrapv.g2{background:linear-gradient(160deg,#1db954,#0b6b3a)}
+.wrapv.g3{background:linear-gradient(160deg,#ff4f8b,#7b2ff7)}
+.wrapv.g4{background:linear-gradient(160deg,#2b1055,#7597de)}
+.wrapv.g5{background:linear-gradient(160deg,#f7971e,#d4145a)}
+.wrapv.g6{background:linear-gradient(160deg,#0f2027,#2c5364)}
+.wrapv.g7{background:linear-gradient(160deg,#141414,#3d3d3d)}
+.wrapv.g8{background:linear-gradient(160deg,#120c56,#3a7bd5)}
+.wrapv.g9{background:linear-gradient(160deg,#c94b4b,#4b134f)}
+.wrapv.g10{background:linear-gradient(160deg,#000,#1d1d1f)}
+.wr-bars{display:flex;gap:4px;flex:none}
+.wr-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.wr-bars i b{display:block;height:100%;width:0;background:#fff}
+.wr-bars i.done b{width:100%}
+.wr-x{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 22px);z-index:2;border:0;background:rgba(0,0,0,.25);color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer}
+.wr-stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.wr-slide{width:100%;max-width:440px;text-align:center;animation:wrIn .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes wrIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.wr-slide h1{font-size:40px;line-height:1.05;margin:10px 0 12px;letter-spacing:-.03em}
+.wr-slide h2{font-size:28px;line-height:1.15;margin:14px 0 6px;letter-spacing:-.02em}
+.wr-slide p{font-size:16px;opacity:.9;margin:6px 0;line-height:1.4}
+.wr-k{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.wr-big{font-size:96px;font-weight:900;letter-spacing:-.05em;line-height:1;margin-top:14px}
+.wr-big.sm{font-size:72px}
+.wr-pill{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px!important;margin-top:12px!important}
+.wr-hero{width:min(62vw,260px);aspect-ratio:1/1;margin:18px auto 4px;border-radius:6px;overflow:hidden;background:rgba(0,0,0,.25);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);position:relative}
+.wr-hero.round{border-radius:50%}
+.wr-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.wr-hero.vinyl{overflow:visible;margin-left:calc(50% - min(62vw,260px)/2 - 30px)}
+.wr-hero.vinyl img{position:relative;z-index:1;border-radius:4px}
+.wr-disc{position:absolute;top:3%;left:3%;width:94%;height:94%;border-radius:50%;z-index:0;animation:wrDisc 1.2s .3s cubic-bezier(.2,.8,.2,1) forwards;
+  background:radial-gradient(circle,#c33 0 16%,#111 16.5% 17%,transparent 17.5%),repeating-radial-gradient(circle,#161616 0 1px,#0b0b0b 1px 2.5px)}
+@keyframes wrDisc{to{transform:translateX(32%)}}
+.wr-top{list-style:none;margin:18px 0 0;padding:0;text-align:left;display:flex;flex-direction:column;gap:12px}
+.wr-top li{display:flex;align-items:center;gap:12px;animation:wrIn .5s both}
+.wr-top li:nth-child(2){animation-delay:.08s}.wr-top li:nth-child(3){animation-delay:.16s}.wr-top li:nth-child(4){animation-delay:.24s}.wr-top li:nth-child(5){animation-delay:.32s}
+.wr-top em{font-style:normal;font-size:22px;font-weight:900;width:22px;opacity:.85}
+.wr-top img,.wr-top i{width:56px;height:56px;border-radius:4px;object-fit:cover;flex:none;background:rgba(0,0,0,.25)}
+.wr-top img.round{border-radius:50%}
+.wr-top span{display:flex;flex-direction:column;min-width:0}
+.wr-top b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-top small{font-size:13px;opacity:.75}
+.wr-collage{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(70vw,280px);margin:0 auto 22px;transform:rotate(-6deg)}
+.wr-collage img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:4px;box-shadow:0 10px 20px rgba(0,0,0,.4);animation:wrIn .6s both}
+.wr-collage img:nth-child(odd){animation-delay:.1s}
+.wr-persona{font-size:40px!important}
+.wr-hours{display:flex;align-items:flex-end;gap:3px;height:120px;margin:26px 0 6px}
+.wr-hours i{flex:1;background:rgba(255,255,255,.85);border-radius:3px 3px 0 0;animation:wrGrow .8s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+@keyframes wrGrow{from{transform:scaleY(0)}}
+.wr-hlab{display:flex;justify-content:space-between;font-size:11px;opacity:.6}
+.wr-sum{background:linear-gradient(160deg,#ff4f8b,#7b2ff7 60%,#1db9d1);border-radius:20px;padding:20px;text-align:left;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.wr-sum-top{display:flex;gap:14px;align-items:center}
+.wr-sum-top img{width:84px;height:84px;border-radius:6px;object-fit:cover;box-shadow:0 10px 20px rgba(0,0,0,.35)}
+.wr-sum-top b{font-size:22px;display:block;margin-top:4px}
+.wr-sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.wr-sum-grid small{display:block;font-size:12px;opacity:.75;margin-bottom:4px;font-weight:600}
+.wr-sum-grid span{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+.wr-sum-grid b{font-size:24px}
+.wr-tip{font-size:13px!important;opacity:.6!important;margin-top:16px!important}
 </style>
 </head>
 <body>
@@ -535,6 +617,7 @@ footer{background:var(--metal);border-top:1px solid #7b7b7b;display:flex;align-i
   <symbol id="i-shelfon" viewBox="0 0 24 24"><rect x="2" y="18" width="20" height="3" rx="1"/><rect x="3" y="6" width="7" height="11" rx="1"/><path d="M11.5 11.5l2-2 2.3 2.3 4.7-4.7 2 2-6.7 6.7z"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></symbol>
   <symbol id="i-addm" viewBox="0 0 24 24"><path d="M10.5 3h3v7.5H21v3h-7.5V21h-3v-7.5H3v-3h7.5z"/></symbol>
+  <symbol id="i-wrapped" viewBox="0 0 16 16"><defs><linearGradient id="wrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f8b"/><stop offset=".6" stop-color="#7b2ff7"/><stop offset="1" stop-color="#1db9d1"/></linearGradient></defs><rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="url(#wrg)"/><path d="M4.5 11V8M8 11V5M11.5 11V7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-pl" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="#6f8fc7" stroke="#3d5d98"/><path d="M4 5h5M4 8h5M4 11h3" stroke="#fff" stroke-width="1.3"/><path d="M11 4.5v5.2a1.4 1.4 0 11-.9-1.3V4.5z" fill="#fff"/></symbol>
   <symbol id="i-plshared" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="#9aa7bd" stroke="#5f6b80"/><path d="M4 5h5M4 8h5M4 11h3" stroke="#fff" stroke-width="1.3"/><path d="M11 4.5v5.2a1.4 1.4 0 11-.9-1.3V4.5z" fill="#fff"/></symbol>
   <symbol id="i-lib" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="#5f9be6" stroke="#2f62ad"/><path d="M6 4v6.2A1.6 1.6 0 107 11.6V6.2l4.5-1v4A1.6 1.6 0 1012.5 10.6V3z" fill="#fff"/></symbol>
@@ -620,6 +703,8 @@ footer{background:var(--metal);border-top:1px solid #7b7b7b;display:flex;align-i
 <div id="albumv" class="albumv" aria-hidden="true"></div>
 
 <div id="toast"></div>
+<div id="wrapv" class="wrapv" aria-label="Wrapped"></div>
+<div class="sheet" id="wrReady" role="dialog" aria-label="Wrapped ready"></div>
 <input type="file" id="filePick" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.aiff,.aif,.caf" hidden>
 <div class="sheet" id="plSheet" role="dialog" aria-label="Song options"></div>
 
@@ -673,13 +758,14 @@ const DB = {
   db: null,
   open(){
     return this.db || (this.db = new Promise((res, rej) => {
-      const r = indexedDB.open("oldtunes-music", 1);
+      const r = indexedDB.open("oldtunes-music", 2);
       r.onupgradeneeded = () => {
         const d = r.result;
-        d.createObjectStore("tracks", { keyPath: "id" });     // song details
-        d.createObjectStore("files", { keyPath: "id" });      // the audio itself
-        d.createObjectStore("art", { keyPath: "id" });        // cover pictures
-        d.createObjectStore("playlists", { keyPath: "id" });
+        if (!d.objectStoreNames.contains("tracks")) d.createObjectStore("tracks", { keyPath: "id" });     // song details
+        if (!d.objectStoreNames.contains("files")) d.createObjectStore("files", { keyPath: "id" });      // the audio itself
+        if (!d.objectStoreNames.contains("art")) d.createObjectStore("art", { keyPath: "id" });        // cover pictures
+        if (!d.objectStoreNames.contains("playlists")) d.createObjectStore("playlists", { keyPath: "id" });
+        if (!d.objectStoreNames.contains("listens")) d.createObjectStore("listens", { keyPath: "k" });   // listening history
       };
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
@@ -809,7 +895,7 @@ async function loadLibrary(){
   if (st.npOpen) { cf.key = ""; renderNp(); }
 }
 function fillSource(src){
-  if (!src || src.kind === "shelf") return;
+  if (!src || src.kind === "shelf" || src.kind === "wrapped") return;
   let list = [];
   if (src.kind === "liked") list = st.lib;
   else if (src.kind === "recent") list = [...st.lib].sort((a, b) => st.recs.get(b.id).added - st.recs.get(a.id).added).slice(0, 50);
@@ -882,6 +968,7 @@ async function loadAndPlay(autoplay = true){
   curURL = URL.createObjectURL(f.blob);
   au.src = curURL;
   store.set("om_last", JSON.stringify({ ctx: E.ctx, id: t.id }));
+  lsStart();
   if (autoplay) { try { await au.play(); } catch(e) { toast("Tap play to start"); } }
   publish(); updateMediaSession();
 }
@@ -978,6 +1065,7 @@ function sourceFor(id){
   if (st.cache[id]) return st.cache[id];
   let src;
   if (id === "shelf") src = { id, kind:"shelf", name:"Record Shelf", uri:null, readable:true, loaded:true, tracks:[] };
+  else if (id === "wrapped") src = { id, kind:"wrapped", name:"Wrapped", uri:null, readable:true, loaded:true, tracks:[] };
   else if (id === "liked") src = { id, kind:"liked", name:"Music", uri:"local:library", readable:true, tracks:[] };
   else if (id === "recent") src = { id, kind:"recent", name:"Recently Added", uri:"local:recent", readable:true, tracks:[] };
   else {
@@ -994,7 +1082,7 @@ function renderSide(){
     const src = st.cache[id]; const playing = playingCtx && src && src.uri === playingCtx && st.player.is_playing;
     return `<li data-id="${esc(id)}" class="${id===cur?"sel":""}"><svg><use href="#${icon}"/></svg><span>${esc(name)}</span>${playing?'<svg class="spk"><use href="#i-spk"/></svg>':""}</li>`;
   };
-  $("#lib").innerHTML = li("liked","i-lib","Music") + li("recent","i-pl","Recently Added") + li("shelf","i-shelf","Record Shelf");
+  $("#lib").innerHTML = li("liked","i-lib","Music") + li("recent","i-pl","Recently Added") + li("shelf","i-shelf","Record Shelf") + li("wrapped","i-wrapped","Wrapped");
   $("#pls").innerHTML = st.playlists.map(p => { sourceFor(p.id); return li(p.id, "i-pl", p.name); }).join("")
     + `<li data-act="newpl" class="newpl"><svg><use href="#i-plshared"/></svg><span>New Playlist…</span></li>`;
 }
@@ -1018,7 +1106,8 @@ function renderTable(){
     th.classList.toggle("sorted", on);
     th.innerHTML = th.innerHTML.replace(/<span class="arr">.*?<\/span>/, "") + (on ? `<span class="arr">${st.sort.dir>0?"▲":"▼"}</span>` : "");
   });
-  document.body.classList.toggle("shelfmode", !!src && src.kind === "shelf");
+  document.body.classList.toggle("shelfmode", !!src && (src.kind === "shelf" || src.kind === "wrapped"));
+  if (src && src.kind === "wrapped") { rows.innerHTML = ""; notice.innerHTML = ""; document.body.classList.remove("lensmode"); renderWrapped(); $("#status").textContent = "Wrapped"; return; }
   if (src && src.kind === "shelf") { rows.innerHTML = ""; notice.innerHTML = ""; document.body.classList.remove("lensmode"); renderShelf(); renderStatus(); return; }
   if (!src) { rows.innerHTML = ""; notice.innerHTML = `<div class="empty">Pick a playlist on the left.</div>`; renderStatus(); return; }
   if (src.kind === "playlist" && !src.readable) {
@@ -1067,6 +1156,7 @@ function selectN(n, how){
 function renderStatus(){
   const src = st.current;
   if (!src) { $("#status").textContent = ""; return; }
+  if (src.kind === "wrapped") { $("#status").textContent = "Wrapped"; return; }
   if (src.kind === "shelf") { const n = shelfGet().length; $("#status").textContent = `${n} album${n === 1 ? "" : "s"} on your shelf`; return; }
   if (src.kind === "playlist" && !src.readable) { $("#status").textContent = src.total != null ? `${src.total} songs` : ""; return; }
   const v = currentView(); const ms = v.reduce((a,t)=>a+(t.dur||0),0);
@@ -1765,7 +1855,7 @@ function bindNp(){
 }
 
 // Phone: the song at the top of the list is shown enlarged with its cover; the list snaps so one song sits there.
-function lensOn(){ return window.innerWidth <= 760 && !!st.current && st.current.kind !== "shelf" && !(st.current.kind === "playlist" && !st.current.readable); }
+function lensOn(){ return window.innerWidth <= 760 && !!st.current && st.current.kind !== "shelf" && st.current.kind !== "wrapped" && !(st.current.kind === "playlist" && !st.current.readable); }
 const lens = { n: null, rowH: 40, top: 0, timer: null, touching: false };
 function lensGeom(){
   const tw = $("#tw"), head = tw.querySelector("thead"), first = $("#rows tr:not(.pad)");
@@ -1975,8 +2065,243 @@ function bindPress(){
   document.addEventListener("pointercancel", up, { passive: true });
   document.addEventListener("touchstart", () => {}, { passive: true });   // lets iOS show :active states
 }
+/* ---------------- listening history + Wrapped ---------------- */
+// Every listen is saved on this device: which song, when, and how long it actually played.
+// A listen counts as a "play" after 30 seconds (or half of a short song).
+const LS = { cur: null, lastT: null, saveT: 0 };
+function lsStart(){
+  lsFlush();
+  const t = engineTrack(); if (!t) return;
+  const r = st.recs && st.recs.get(t.id);
+  LS.cur = { k: "l" + uid(), id: t.id, title: t.name, artist: t.artist, albumArtist: (r && r.albumArtist) || t.artist,
+    album: t.album, artId: r ? r.artId : null, dur: t.dur || 0, at: Date.now(), ms: 0 };
+  LS.lastT = null;
+}
+function lsFlush(){
+  const c = LS.cur; if (!c || c.ms < 3000) return;
+  DB.put("listens", { ...c }).catch(() => {});
+}
+au.addEventListener("timeupdate", () => {
+  const c = LS.cur; if (!c) return;
+  const now = au.currentTime;
+  if (!au.paused && LS.lastT != null) { const d = now - LS.lastT; if (d > 0 && d < 2.5) c.ms += d * 1000; }   // ignores seeks
+  LS.lastT = now;
+  if (Date.now() - LS.saveT > 15000) { LS.saveT = Date.now(); lsFlush(); }
+});
+au.addEventListener("seeked", () => { LS.lastT = au.currentTime; });
+au.addEventListener("pause", lsFlush);
+au.addEventListener("ended", lsFlush);
+document.addEventListener("visibilitychange", () => { if (document.hidden) lsFlush(); });
+window.addEventListener("pagehide", lsFlush);
+const isPlay = l => l.ms >= 30000 || (l.dur && l.ms >= l.dur * 0.5);
+
+/* ---------- periods ---------- */
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function periodOf(key){             // "2026-11" (month) or "2026" (year)
+  const [y, m] = key.split("-").map(Number);
+  const from = m ? new Date(y, m - 1, 1) : new Date(y, 0, 1);
+  const to = m ? new Date(y, m, 1) : new Date(y + 1, 0, 1);
+  return { key, from: +from, to: +to, label: m ? `${MONTHS[m - 1]} ${y}` : `${y}`, short: m ? MONTHS[m - 1] : String(y), year: !m };
+}
+const monthKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+function prevKey(key){ const p = periodOf(key); if (p.year) return String(+key - 1); const d = new Date(p.from); d.setMonth(d.getMonth() - 1); return monthKey(d); }
+
+/* ---------- the numbers ---------- */
+function computeWrapped(all, key){
+  const p = periodOf(key), L = all.filter(l => l.at >= p.from && l.at < p.to);
+  const plays = L.filter(isPlay);
+  const ms = L.reduce((a, l) => a + l.ms, 0);
+  const tally = (keyFn, base) => {
+    const m = new Map();
+    for (const l of L) { const k = keyFn(l); let e = m.get(k); if (!e) m.set(k, e = { ...base(l), plays: 0, ms: 0 }); e.ms += l.ms; if (isPlay(l)) e.plays++; }
+    return [...m.values()];
+  };
+  const songs = tally(l => l.id, l => ({ title: l.title, artist: l.artist, album: l.album, artId: l.artId })).filter(s => s.plays)
+    .sort((a, b) => b.plays - a.plays || b.ms - a.ms);
+  const artists = tally(l => l.artist.toLowerCase(), l => ({ name: l.artist, artId: l.artId })).filter(a => a.ms > 0).sort((a, b) => b.ms - a.ms);
+  const albums = tally(l => (l.albumArtist + "\u0001" + l.album).toLowerCase(), l => ({ name: l.album, artist: l.albumArtist, artId: l.artId }))
+    .filter(a => a.album !== "Unknown Album" && a.name !== "Unknown Album").sort((a, b) => b.ms - a.ms);
+  const hours = Array(24).fill(0); for (const l of L) hours[new Date(l.at).getHours()] += l.ms;
+  const days = new Map(); for (const l of L) { const d = new Date(l.at); const k = d.toDateString(); days.set(k, (days.get(k) || 0) + l.ms); }
+  let topDay = null; days.forEach((v, k) => { if (!topDay || v > topDay.ms) topDay = { day: k, ms: v }; });
+  // longest run of days in a row with music
+  const ds = [...days.keys()].map(k => +new Date(k)).sort((a, b) => a - b);
+  let streak = ds.length ? 1 : 0, run = 1;
+  for (let i = 1; i < ds.length; i++) { run = Math.round((ds[i] - ds[i - 1]) / 864e5) === 1 ? run + 1 : 1; streak = Math.max(streak, run); }
+  const part = h => h >= 5 && h < 11 ? 0 : h >= 11 && h < 17 ? 1 : h >= 17 && h < 22 ? 2 : 3;
+  const parts = [0, 0, 0, 0]; hours.forEach((v, h) => parts[part(h)] += v);
+  const persona = [
+    { name: "Early Bird", text: "Your music starts with the sunrise. Most of your listening happens in the morning." },
+    { name: "Daytime Drifter", text: "You keep the music going through the day. Afternoons are your peak." },
+    { name: "Evening Dreamer", text: "You unwind with music. Evenings are when you listen most." },
+    { name: "Night Owl", text: "When everyone's asleep, you're pressing play. Late nights are your time." }
+  ][parts.indexOf(Math.max(...parts))];
+  const firsts = L.length ? L.reduce((a, l) => l.at < a.at ? l : a) : null;
+  return { p, minutes: Math.round(ms / 60000), plays: plays.length, songs, artists, albums, hours, topDay, streak, persona, first: firsts,
+    distinctSongs: songs.length, distinctArtists: artists.length, days: days.size };
+}
+
+/* ---------- Wrapped list page ---------- */
+let WR = { all: [] };
+async function wrLoad(){ WR.all = await DB.all("listens").catch(() => []); return WR.all; }
+function wrPeriods(){
+  const now = new Date(), cur = monthKey(now), keys = new Set([cur]);
+  for (const l of WR.all) keys.add(monthKey(new Date(l.at)));
+  const months = [...keys].sort().reverse();
+  const years = [...new Set(months.map(k => k.slice(0, 4)))].sort().reverse();
+  return { cur, months, years };
+}
+async function renderWrapped(){
+  await wrLoad();
+  const v = $("#shelfv"), { cur, months, years } = wrPeriods();
+  const card = (key, sub, big) => {
+    const w = computeWrapped(WR.all, key);
+    const cov = w.songs.slice(0, 4).map(s => artURL(s.artId)).filter(Boolean);
+    return `<button class="wr-card${big ? " big" : ""}" data-wr="${key}" ${w.minutes || w.plays ? "" : "disabled"}>
+      <div class="wr-cov">${cov.length ? cov.map(u => `<img src="${u}" alt="">`).join("") : `<svg><use href="#i-note"/></svg>`}</div>
+      <div class="wr-txt"><b>${esc(w.p.label)}${big ? " Wrapped" : ""}</b><span>${esc(sub)}</span>
+        <small>${w.minutes ? `${w.minutes.toLocaleString()} minutes · ${w.plays} plays` : "No listening yet"}</small></div></button>`;
+  };
+  const yNow = String(new Date().getFullYear());
+  let html = `<div class="sv-head"><div class="grow"><h2>Wrapped</h2><div class="sv-sub">Your listening, month by month</div></div></div><div class="wr-list">`;
+  for (const y of years) html += card(y, y === yNow ? (new Date().getMonth() === 11 ? "Your year so far — ready now" : "Your year so far") : "Your year in music", true);
+  html += `<div class="wr-h">Months</div>`;
+  for (const m of months) html += card(m, m === cur ? "This month so far" : "Monthly Wrapped");
+  html += `</div><div class="sv-note">Listening history is kept on this device. A song counts as played after 30 seconds.</div>`;
+  v.innerHTML = html;
+}
+
+/* ---------- the story ---------- */
+function wrSlides(w, prev){
+  const art = id => artURL(id), name = w.p.short, hm = m => m >= 120 ? `${Math.round(m / 60)} hours` : `${m} minutes`;
+  const S = [];
+  const covers = [...new Set(w.songs.map(s => art(s.artId)).filter(Boolean))].slice(0, 9);
+  S.push({ bg: "g1", html: `<div class="wr-collage">${covers.map(u => `<img src="${u}" alt="">`).join("")}</div>
+    <div class="wr-k">Old Tunes Music</div><h1>Your ${esc(w.p.year ? w.p.label : name)}<br>Wrapped</h1><p>Let's look back at what you played.</p>` });
+  const diff = prev && prev.minutes ? Math.round((w.minutes - prev.minutes) / prev.minutes * 100) : null;
+  S.push({ bg: "g2", html: `<div class="wr-k">Time spent listening</div><div class="wr-big">${w.minutes.toLocaleString()}</div><h2>minutes</h2>
+    <p>That's ${hm(w.minutes)} of music${w.days ? ` across ${w.days} day${w.days === 1 ? "" : "s"}` : ""}.</p>
+    ${diff != null ? `<p class="wr-pill">${diff >= 0 ? "▲" : "▼"} ${Math.abs(diff)}% vs ${esc(periodOf(prevKey(w.p.key)).short)}</p>` : ""}` });
+  if (w.songs[0]) {
+    const s = w.songs[0];
+    S.push({ bg: "g3", html: `<div class="wr-k">Your top song</div><div class="wr-hero">${art(s.artId) ? `<img src="${art(s.artId)}" alt="">` : ""}</div>
+      <h2>${esc(s.title)}</h2><p>${esc(s.artist)}</p><p class="wr-pill">Played ${s.plays} time${s.plays === 1 ? "" : "s"}</p>` });
+    S.push({ bg: "g4", html: `<div class="wr-k">Your top songs</div><ol class="wr-top">${w.songs.slice(0, 5).map((s, i) =>
+      `<li><em>${i + 1}</em>${art(s.artId) ? `<img src="${art(s.artId)}" alt="">` : "<i></i>"}<span><b>${esc(s.title)}</b><small>${esc(s.artist)} · ${s.plays} plays</small></span></li>`).join("")}</ol>` });
+  }
+  if (w.artists[0]) {
+    const a = w.artists[0], m = Math.round(a.ms / 60000);
+    S.push({ bg: "g5", html: `<div class="wr-k">Your top artist</div><div class="wr-hero round">${art(a.artId) ? `<img src="${art(a.artId)}" alt="">` : ""}</div>
+      <h2>${esc(a.name)}</h2><p>${m.toLocaleString()} minutes · ${a.plays} plays</p>
+      ${w.minutes ? `<p class="wr-pill">${Math.round(a.ms / 60000 / w.minutes * 100)}% of everything you played</p>` : ""}` });
+    if (w.artists.length > 1) S.push({ bg: "g6", html: `<div class="wr-k">Your top artists</div><ol class="wr-top">${w.artists.slice(0, 5).map((a, i) =>
+      `<li><em>${i + 1}</em>${art(a.artId) ? `<img class="round" src="${art(a.artId)}" alt="">` : "<i></i>"}<span><b>${esc(a.name)}</b><small>${Math.round(a.ms / 60000)} minutes</small></span></li>`).join("")}</ol>` });
+  }
+  if (w.albums[0]) {
+    const a = w.albums[0];
+    S.push({ bg: "g7", html: `<div class="wr-k">Your album of the ${w.p.year ? "year" : "month"}</div><div class="wr-hero vinyl">${art(a.artId) ? `<img src="${art(a.artId)}" alt="">` : ""}<div class="wr-disc"></div></div>
+      <h2>${esc(a.name)}</h2><p>${esc(a.artist)} · ${Math.round(a.ms / 60000)} minutes</p>` });
+  }
+  const mx = Math.max(1, ...w.hours);
+  S.push({ bg: "g8", html: `<div class="wr-k">Your listening personality</div><h2 class="wr-persona">${esc(w.persona.name)}</h2><p>${esc(w.persona.text)}</p>
+    <div class="wr-hours">${w.hours.map((v, h) => `<i style="height:${Math.max(3, v / mx * 100)}%" title="${h}:00"></i>`).join("")}</div>
+    <div class="wr-hlab"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>` });
+  if (w.topDay) S.push({ bg: "g9", html: `<div class="wr-k">Your biggest day</div>
+    <h2>${new Date(w.topDay.day).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</h2>
+    <div class="wr-big sm">${Math.round(w.topDay.ms / 60000)}</div><p>minutes of music in one day</p>
+    ${w.streak > 1 ? `<p class="wr-pill">Longest streak: ${w.streak} days in a row</p>` : ""}
+    <p>${w.distinctSongs} different songs · ${w.distinctArtists} artist${w.distinctArtists === 1 ? "" : "s"}</p>` });
+  const s0 = w.songs[0], a0 = w.artists[0];
+  S.push({ bg: "g10", html: `<div class="wr-sum">
+    <div class="wr-sum-top">${covers[0] ? `<img src="${covers[0]}" alt="">` : ""}<div><div class="wr-k">Old Tunes Music</div><b>${esc(w.p.label)} Wrapped</b></div></div>
+    <div class="wr-sum-grid">
+      <div><small>Top artists</small>${w.artists.slice(0, 5).map((a, i) => `<span>${i + 1} ${esc(a.name)}</span>`).join("")}</div>
+      <div><small>Top songs</small>${w.songs.slice(0, 5).map((s, i) => `<span>${i + 1} ${esc(s.title)}</span>`).join("")}</div>
+    </div>
+    <div class="wr-sum-grid">
+      <div><small>Minutes listened</small><b>${w.minutes.toLocaleString()}</b></div>
+      <div><small>Personality</small><b>${esc(w.persona.name)}</b></div>
+    </div></div><p class="wr-tip">Take a screenshot to keep or share it.</p>` });
+  return S;
+}
+const WS = { i: 0, slides: [], t: null, start: 0, paused: false, DUR: 6500 };
+async function openWrapped(key){
+  await wrLoad();
+  const w = computeWrapped(WR.all, key);
+  if (!w.minutes && !w.plays) return toast("No listening recorded for this period yet.");
+  const pk = prevKey(key), prev = computeWrapped(WR.all, pk);
+  WS.slides = wrSlides(w, prev); WS.i = 0;
+  store.set("om_wr_seen_" + key, "1");
+  const ov = $("#wrapv");
+  ov.innerHTML = `<div class="wr-bars">${WS.slides.map(() => `<i><b></b></i>`).join("")}</div>
+    <button class="wr-x" aria-label="Close">✕</button><div class="wr-stage"></div>`;
+  ov.classList.add("show");
+  wrShow(0);
+}
+function wrShow(i){
+  if (i < 0) i = 0;
+  if (i >= WS.slides.length) return wrClose();
+  WS.i = i; const s = WS.slides[i], ov = $("#wrapv");
+  ov.className = "wrapv show " + s.bg;
+  ov.querySelector(".wr-stage").innerHTML = `<div class="wr-slide">${s.html}</div>`;
+  ov.querySelectorAll(".wr-bars i").forEach((b, k) => { b.className = k < i ? "done" : ""; b.firstChild.style.width = k < i ? "100%" : "0"; });
+  WS.start = performance.now(); WS.elapsed = 0;
+  cancelAnimationFrame(WS.t);
+  const tick = now => {
+    if (!WS.paused) WS.elapsed += now - (WS.last || now);
+    WS.last = now;
+    const f = Math.min(1, WS.elapsed / WS.DUR), bar = ov.querySelectorAll(".wr-bars i b")[WS.i];
+    if (bar) bar.style.width = f * 100 + "%";
+    if (f >= 1) { WS.last = 0; return wrShow(WS.i + 1); }
+    WS.t = requestAnimationFrame(tick);
+  };
+  WS.last = 0; WS.t = requestAnimationFrame(tick);
+}
+function wrClose(){ cancelAnimationFrame(WS.t); $("#wrapv").classList.remove("show"); if (st.current && st.current.kind === "wrapped") renderWrapped(); }
+function bindWrapped(){
+  const ov = $("#wrapv");
+  let downAt = 0, sx = 0, sy = 0;
+  ov.addEventListener("pointerdown", e => { if (e.target.closest(".wr-x")) return; downAt = performance.now(); sx = e.clientX; sy = e.clientY; WS.paused = true; });
+  ov.addEventListener("pointerup", e => {
+    WS.paused = false;
+    if (e.target.closest(".wr-x")) return wrClose();
+    const dy = e.clientY - sy, dx = e.clientX - sx;
+    if (dy > 90 && Math.abs(dy) > Math.abs(dx)) return wrClose();                 // pull down to close
+    if (Math.abs(dx) > 60) return wrShow(WS.i + (dx < 0 ? 1 : -1));                  // swipe between slides
+    if (performance.now() - downAt > 350) return;                                     // long press = pause only
+    wrShow(WS.i + (e.clientX < ov.clientWidth * 0.33 ? -1 : 1));                       // tap left / right
+  });
+  ov.addEventListener("pointercancel", () => { WS.paused = false; });
+  document.addEventListener("keydown", e => {
+    if (!ov.classList.contains("show")) return;
+    if (e.key === "Escape") wrClose(); else if (e.key === "ArrowRight") wrShow(WS.i + 1); else if (e.key === "ArrowLeft") wrShow(WS.i - 1);
+  });
+  $("#shelfv").addEventListener("click", e => { const c = e.target.closest("[data-wr]"); if (c) openWrapped(c.dataset.wr); });
+  $("#wrReady").addEventListener("click", e => {
+    const b = e.target.closest("[data-wrgo],[data-wrno]"); if (!b) return;
+    $("#wrReady").classList.remove("show");
+    if (b.dataset.wrgo) openWrapped(b.dataset.wrgo); else store.set("om_wr_seen_" + $("#wrReady").dataset.key, "1");
+  });
+}
+// When a month (or the year) has ended, offer its Wrapped once.
+async function wrAnnounce(){
+  await wrLoad(); if (!WR.all.length) return;
+  const now = new Date(), lastMonth = prevKey(monthKey(now)), lastYear = String(now.getFullYear() - 1);
+  const thisYearDec = now.getMonth() === 11 ? String(now.getFullYear()) : null;   // the year's Wrapped arrives in December
+  for (const key of [lastYear, thisYearDec, lastMonth].filter(Boolean)) {
+    if (store.get("om_wr_seen_" + key) || store.get("om_wr_skip_" + key)) continue;
+    const w = computeWrapped(WR.all, key); if (w.plays < 3) continue;
+    const sh = $("#wrReady"); sh.dataset.key = key;
+    sh.innerHTML = `<b>Your ${esc(w.p.label)} Wrapped is ready</b><p>${w.minutes.toLocaleString()} minutes, ${w.plays} plays${w.artists[0] ? ` — top artist ${esc(w.artists[0].name)}` : ""}.</p>
+      <div class="sheet-btns"><span class="aqua grey" data-wrno="1">Later</span><span class="aqua" data-wrgo="${key}">See it</span></div>`;
+    store.set("om_wr_skip_" + key, "1");      // offer each one only once; it stays under Wrapped
+    setTimeout(() => sh.classList.add("show"), 1200);
+    return;
+  }
+}
+
 async function start(){
-  bind(); bindNp(); bindPress(); bindLens(); bindShelf(); bindGestures(); bindMusic();
+  bind(); bindNp(); bindPress(); bindLens(); bindShelf(); bindGestures(); bindMusic(); bindWrapped();
   renderLcd();
   setInterval(renderLcd, 250);
   setInterval(() => { st.lineToggle++; }, 5000);
@@ -1995,6 +2320,7 @@ async function start(){
     }
   } catch(e) {}
   openSource(sourceFor(store.get("ot_last")) || sourceFor("liked"));
+  wrAnnounce();
 }
 start();
 </script>
