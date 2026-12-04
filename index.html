@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Old Tunes">
-<meta name="theme-color" content="#1a1a1a">
+<meta name="theme-color" content="#000000">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -637,6 +637,102 @@ td.num,td.time{color:var(--sub)}
 .av-al small{font-size:12px;color:rgba(255,255,255,.55)}
 .av-al:active{transform:scale(.97)}
 #npArtist.on svg{fill:#9fc1ff}
+
+/* =================== iPod Classic interface =================== */
+#ipod{display:none}
+body.ipod-on #ipod{display:flex}
+body.ipod-on #app{visibility:hidden}
+#ipod{position:fixed;inset:0;z-index:15;flex-direction:column;background:#000;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  font-family:"Helvetica Neue",-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color:#000;-webkit-user-select:none;user-select:none}
+.ip-screen{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:620px;margin:0 auto;background:#fff;overflow:hidden}
+@media (min-width:640px){ .ip-screen{margin:18px auto;border-radius:10px;box-shadow:0 0 0 6px #1b1b1b,0 0 0 7px #3a3a3a,0 30px 80px rgba(0,0,0,.6)} #ipod{background:radial-gradient(circle at 50% 30%,#2a2a2c,#050505)} }
+.ip-bar{flex:none;height:30px;display:flex;align-items:center;position:relative;
+  background:linear-gradient(#fdfdfd 0%,#ebebeb 48%,#d9d9d9 52%,#e9e9e9 100%);border-bottom:1px solid #8e8e8e;box-shadow:0 1px 2px rgba(0,0,0,.12);z-index:2}
+.ip-title{position:absolute;left:74px;right:74px;pointer-events:none;text-align:center;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 #fff}
+.ip-back{position:relative;z-index:1;border:0;background:none;height:30px;padding:0 10px 0 10px;font:600 14px/30px "Helvetica Neue",-apple-system,sans-serif;color:#2f6fd0;opacity:0;pointer-events:none;transition:opacity .2s;cursor:pointer;display:flex;align-items:center;gap:4px}
+.ip-back i{width:8px;height:8px;border-left:2.5px solid #2f6fd0;border-bottom:2.5px solid #2f6fd0;transform:rotate(45deg);margin-right:2px}
+.ip-back.show{opacity:1;pointer-events:auto}
+.ip-stat{position:relative;z-index:1;margin-left:auto;border:0;background:none;display:flex;align-items:center;gap:7px;padding:0 9px;height:30px;cursor:pointer}
+.ip-stat .pp{width:11px;height:11px;fill:#2f6fd0}
+.ip-stat.idle .pp{visibility:hidden}
+.ip-batt{width:24px;height:11px;border:1px solid #555;border-radius:2px;position:relative;padding:1px;background:#fff}
+.ip-batt::before{content:"";display:block;height:100%;width:82%;border-radius:1px;background:linear-gradient(#a6ea7b,#53b927 50%,#3fa11a 51%,#6cc94a)}
+.ip-batt::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:5px;background:#555;border-radius:0 1px 1px 0}
+.ip-stack{flex:1;min-height:0;position:relative;overflow:hidden;background:#fff}
+.ip-page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;will-change:transform;touch-action:pan-y;overscroll-behavior:contain}
+.ip-page.anim{transition:transform .3s cubic-bezier(.25,.8,.25,1)}
+.ip-menu{list-style:none;margin:0;padding:0}
+.ip-row{display:flex;align-items:center;min-height:46px;padding:4px 12px 4px 14px;font-size:17px;font-weight:700;letter-spacing:-.01em;cursor:pointer;
+  border-bottom:1px solid #f0f0f0;position:relative}
+.ip-row .ip-l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ip-row .ip-l small{display:block;font-size:12px;font-weight:400;color:#777;margin-top:1px;overflow:hidden;text-overflow:ellipsis}
+.ip-chev{flex:none;width:9px;height:9px;border-top:2.5px solid #9a9a9a;border-right:2.5px solid #9a9a9a;transform:rotate(45deg);margin:0 4px 0 10px}
+.ip-row.hl,.ip-row:active{color:#fff;border-color:transparent;
+  background:linear-gradient(#7fc2fb 0%,#3f97f0 49%,#2a7fe4 51%,#3d8fe9 100%);text-shadow:0 -1px 0 rgba(0,0,0,.25)}
+.ip-row.hl small,.ip-row:active small{color:rgba(255,255,255,.85)}
+.ip-row.hl .ip-chev,.ip-row:active .ip-chev{border-color:#fff}
+@media (hover:hover){ .ip-row:hover{background:linear-gradient(#7fc2fb 0%,#3f97f0 49%,#2a7fe4 51%,#3d8fe9 100%);color:#fff} .ip-row:hover small{color:rgba(255,255,255,.85)} .ip-row:hover .ip-chev{border-color:#fff} }
+.ip-head{padding:12px 14px 4px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a8a8a;background:#f6f6f6;border-bottom:1px solid #ececec}
+.ip-star{flex:none;border:0;background:none;width:36px;height:36px;font-size:19px;color:#c4c4c4;cursor:pointer;padding:0}
+.ip-star.on{color:#f2b100}
+.ip-val{flex:none;font-weight:400;color:#777;font-size:15px;margin-left:8px}
+.ip-row.hl .ip-val,.ip-row:active .ip-val{color:#fff}
+.ip-check{flex:none;color:#2f6fd0;font-weight:700}
+.ip-spk{flex:none;width:15px;height:15px;fill:#2f6fd0;margin-left:8px}
+.ip-row.hl .ip-spk,.ip-row.hl .ip-star{fill:#fff;color:#fff}
+.ip-shuf{flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.5l-7 9H3v-2h3.5l7-9H17zM3 7h4.5l2 2.6-1.3 1.6L6.5 9H3zm12.5 8H17v-3l4 4-4 4v-3h-2.5l-2.3-3 1.3-1.6z"/></svg>') center/contain no-repeat;opacity:.6}
+.ip-songs .ip-row{min-height:52px;font-size:16px}
+.ip-dim{opacity:.45}
+.ip-empty{padding:60px 24px;text-align:center;color:#888;font-size:15px;line-height:1.5}
+.ip-note{padding:14px;font-size:13px;color:#888;line-height:1.45}
+/* main menu: split screen with panning art */
+.ip-split{display:flex;height:100%}
+.ip-split .ip-menu{flex:0 0 56%;overflow-y:auto;border-right:1px solid #cfcfcf;box-shadow:2px 0 6px rgba(0,0,0,.12);position:relative;z-index:1;background:#fff}
+.ip-art{flex:1;position:relative;overflow:hidden;background:#111}
+.ip-art-img{position:absolute;inset:-12% -40%;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s;animation:ipPanL 14s linear forwards}
+.ip-art-img.r{animation-name:ipPanR}
+.ip-art-img.in{opacity:1}
+@keyframes ipPanL{from{transform:translateX(12%)}to{transform:translateX(-12%)}}
+@keyframes ipPanR{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.ip-art-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#e9e9e9,#cfcfcf)}
+.ip-art-ph svg{width:40%;height:40%;fill:#fff;opacity:.8}
+/* now playing */
+.ipn{min-height:100%;display:flex;flex-direction:column;padding:8px 16px 18px;background:linear-gradient(#fff 60%,#f1f1f1)}
+.ipn-of{text-align:center;font-size:13px;font-weight:700;color:#333;min-height:18px}
+.ipn-main{display:flex;gap:16px;align-items:center;margin:auto 0}
+.ipn-cover{flex:0 0 50%;aspect-ratio:1/1;position:relative;cursor:pointer;touch-action:none}
+.ipn-cover>img,.ipn-cover>svg{width:100%;height:100%;object-fit:cover;display:block;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.ipn-cover>svg{fill:#bbb;background:#eee;padding:20%}
+.ipn-refl{position:absolute;left:0;right:0;top:100%;height:38%;overflow:hidden;opacity:.35;margin-top:2px;
+  -webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.ipn-refl img{width:100%;aspect-ratio:1/1;object-fit:cover;transform:scaleY(-1);display:block;margin-top:0;box-shadow:none}
+.ipn-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.ipn-txt b{font-size:18px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ipn-txt span{font-size:15px;font-weight:600;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipn-txt span+span{font-weight:400;color:#666}
+.ipn-prog{padding-top:30px}
+.ipn-bar{position:relative;height:28px;cursor:pointer;touch-action:none}
+.ipn-bar::before{content:"";position:absolute;left:0;right:0;top:9px;height:10px;border:1px solid #8d8d8d;border-radius:1px;
+  background:linear-gradient(#fff,#e4e4e4);box-shadow:inset 0 1px 1px rgba(0,0,0,.15)}
+.ipn-fill{position:absolute;left:1px;top:10px;height:10px;background:linear-gradient(#9fd2ff 0%,#4ca2f2 49%,#2f86e6 51%,#5aa6f0 100%)}
+.ipn-knob{position:absolute;top:14.5px;width:12px;height:12px;background:#fff;border:1px solid #666;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.ipn-times{display:flex;justify-content:space-between;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:#333}
+.ipn-ctl{display:flex;align-items:center;justify-content:space-between;max-width:360px;width:100%;margin:22px auto 0}
+.ipn-b{border:1px solid #9a9a9a;border-radius:50%;width:52px;height:52px;display:grid;place-items:center;cursor:pointer;padding:0;position:relative;
+  background:linear-gradient(#ffffff 0%,#efefef 49%,#e0e0e0 51%,#f4f4f4 100%);box-shadow:0 1px 3px rgba(0,0,0,.2),inset 0 1px 0 #fff}
+.ipn-b svg{width:20px;height:20px;fill:#333}
+.ipn-b.big{width:66px;height:66px}
+.ipn-b.big svg{width:26px;height:26px}
+.ipn-b.sm{width:40px;height:40px;border-radius:10px}
+.ipn-b.sm svg{width:17px;height:17px;fill:#888}
+.ipn-b.on svg{fill:#2f6fd0}
+.ipn-b em{position:absolute;right:5px;bottom:3px;font:700 9px/1 inherit;color:#2f6fd0}
+.ipn-b:active{background:linear-gradient(#dcdcdc,#efefef)}
+.ipn-hint{text-align:center;font-size:11px;color:#aaa;margin-top:16px}
+/* record shelf and artist wall inside a page */
+.ip-host{height:100%}
+.ip-host .shelfv{display:block!important;height:100%;min-height:100%}
 </style>
 </head>
 <body>
@@ -750,6 +846,14 @@ td.num,td.time{color:var(--sub)}
 
 <div id="albumv" class="albumv" aria-hidden="true"></div>
 
+<div id="ipod" aria-label="Old Tunes">
+  <div class="ip-screen">
+    <div class="ip-bar"><button class="ip-back" id="ipBack" aria-label="Back"><i></i>Back</button><div class="ip-title" id="ipTitle">Old Tunes</div>
+      <button class="ip-stat idle" id="ipStat" aria-label="Now Playing"><svg class="pp"><use id="ipStatPP" href="#i-play"/></svg><span class="ip-batt"></span></button></div>
+    <div class="ip-stack" id="ipStack"></div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <div class="sheet" id="wake" role="dialog" aria-label="Wake Spotify">
@@ -786,7 +890,7 @@ const SCOPES = [
 // Inside the Old Tunes iPhone app, the native shell sets window.OT_NATIVE and runs Spotify sign-in in the
 // system sign-in sheet. Spotify sends the result to this page (the https address you registered); when the
 // sign-in was started by the app, this page just hands the result straight back to the app.
-const BUILD = "20261117114001";      // changes with every update; used to pick up new versions straight away
+const BUILD = "20261204234451";      // changes with every update; used to pick up new versions straight away
 const NATIVE = window.OT_NATIVE || null;
 const BOUNCE = (() => {
   const p = new URLSearchParams(location.search);
@@ -2262,8 +2366,353 @@ function bindPress(){
   document.addEventListener("pointercancel", up, { passive: true });
   document.addEventListener("touchstart", () => {}, { passive: true });   // lets iOS show :active states
 }
+/* =================== iPod Classic interface ===================
+   Menu-driven: each list is a page; tap to go in, back button or swipe right to go out.
+   It sits on top of the classic interface and reuses all of its playback and data code. */
+const IP = { stack: [], artIdx: 0, artT: null, lastNpKey: "", on: store.get("ot_ui") !== "classic" };
+const chev = `<i class="ip-chev"></i>`;
+const esA = s => esc(s).replace(/`/g, "&#96;");
+
+function ipRow(label, attrs = "", extra = "", sub = ""){
+  return `<li class="ip-row" ${attrs}><span class="ip-l">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>${extra}</li>`;
+}
+function ipPlaying(){ return st.player && st.player.item; }
+
+/* ---------- pages ---------- */
+const IPages = {
+  main: {
+    title: "Old Tunes",
+    build(){
+      const rows = [
+        ipRow("Playlists", 'data-go="playlists"', chev),
+        ipRow("Liked Songs", 'data-go="songs:liked"', chev),
+        ipRow("Albums", 'data-go="shelf"', chev),
+        ipRow("Artists", 'data-go="artists"', chev),
+        ipRow("Cover Flow", 'data-do="coverflow"'),
+        ipRow("Shuffle Songs", 'data-do="shufall"'),
+        ipRow("Settings", 'data-go="settings"', chev),
+      ];
+      if (ipPlaying()) rows.push(ipRow("Now Playing", 'data-go="np"', chev));
+      return `<div class="ip-split"><ul class="ip-menu">${rows.join("")}</ul><div class="ip-art" id="ipArt"></div></div>`;
+    },
+    key(){ return ipPlaying() ? "p" : "-"; },
+    after(){ ipArtStart(); }
+  },
+  playlists: {
+    title: "Playlists",
+    build(){
+      if (!st.playlists.length) return `<div class="ip-empty">${st.demo || tok ? "Loading playlists…" : "Not signed in"}</div>`;
+      const favs = favGet();
+      const pinned = favs.map(id => st.playlists.find(p => p.id === id)).filter(Boolean);
+      const rest = st.playlists.filter(p => !favs.includes(p.id));
+      const row = p => {
+        const on = favs.includes(p.id), n = plTotal(p);
+        return ipRow(p.name, `data-go="songs:${esA(p.id)}"`,
+          `<button class="ip-star${on ? " on" : ""}" data-star="${esA(p.id)}" aria-label="Favourite">${on ? "★" : "☆"}</button>${chev}`,
+          n != null ? `${n} song${n === 1 ? "" : "s"}` : "");
+      };
+      return `<ul class="ip-menu">${pinned.length ? `<li class="ip-head">Favourites</li>${pinned.map(row).join("")}<li class="ip-head">All Playlists</li>` : ""}${rest.map(row).join("")}</ul>`;
+    },
+    key(){ return st.playlists.length + "|" + favGet().join(","); }
+  },
+  songs: {
+    title(arg){ const s = sourceFor(arg); return s ? s.name : "Songs"; },
+    enter(arg){ const s = sourceFor(arg); if (s && st.current !== s) openSource(s); },
+    build(arg){
+      const src = sourceFor(arg); if (!src) return `<div class="ip-empty">Playlist not found</div>`;
+      if (src.kind === "playlist" && !src.readable) {
+        return `<ul class="ip-menu">${ipRow("Play", 'data-do="playctx"')}${ipRow("Shuffle", 'data-do="shufctx"')}</ul>
+          <div class="ip-note">Spotify only shows the songs of playlists you made or collaborate on. This one still plays.</div>`;
+      }
+      if (!src.tracks.length) return `<div class="ip-empty">${src.loading ? "Loading songs…" : "No songs"}</div>`;
+      const uri = ipPlaying() && st.player.item.uri;
+      return `<ul class="ip-menu ip-songs">${ipRow("Shuffle Songs", 'data-do="shufctx"', `<i class="ip-shuf"></i>`)}${
+        src.tracks.map(t => ipRow(t.name, `data-n="${t.n}"${t.local ? ' class="ip-dim"' : ""}`,
+          t.uri === uri ? `<svg class="ip-spk"><use href="#i-spk"/></svg>` : "", t.artist)).join("")}</ul>`;
+    },
+    key(arg){ const s = sourceFor(arg); return s ? s.tracks.length + "|" + !!s.loading + "|" + (ipPlaying() ? st.player.item.uri : "") : ""; }
+  },
+  np: {
+    title: "Now Playing",
+    build(){
+      const p = st.player, it = p && p.item;
+      if (!it) return `<div class="ip-empty">Nothing playing</div>`;
+      const img = bestImg(it.album ? it.album.images : (it.images || []));
+      const artists = (it.artists || []).map(a => a.name).join(", ");
+      const album = it.album ? it.album.name : "";
+      const list = st.playList && st.playList.tracks, i = list ? list.findIndex(t => t.uri === it.uri) : -1;
+      return `<div class="ipn">
+        <div class="ipn-of">${i >= 0 ? `${i + 1} of ${list.length}` : ""}</div>
+        <div class="ipn-main">
+          <div class="ipn-cover" data-do="coverflow">${img ? `<img src="${esc(img)}" alt="">` : `<svg><use href="#i-note"/></svg>`}<div class="ipn-refl">${img ? `<img src="${esc(img)}" alt="">` : ""}</div></div>
+          <div class="ipn-txt"><b>${esc(it.name)}</b><span>${esc(artists)}</span><span>${esc(album)}</span></div>
+        </div>
+        <div class="ipn-prog"><div class="ipn-bar" id="ipBar"><div class="ipn-fill" id="ipFill"></div><div class="ipn-knob" id="ipKnob"></div></div>
+          <div class="ipn-times"><span id="ipEl">0:00</span><span id="ipRem">-0:00</span></div></div>
+        <div class="ipn-ctl">
+          <button class="ipn-b sm${p.shuffle_state ? " on" : ""}" data-do="shuf" aria-label="Shuffle"><svg><use href="#i-shuffle"/></svg></button>
+          <button class="ipn-b" data-do="prev" aria-label="Previous"><svg><use href="#i-prev"/></svg></button>
+          <button class="ipn-b big" data-do="pp" aria-label="Play or pause"><svg><use id="ipPP" href="#${p.is_playing ? "i-pause" : "i-play"}"/></svg></button>
+          <button class="ipn-b" data-do="next" aria-label="Next"><svg><use href="#i-next"/></svg></button>
+          <button class="ipn-b sm${p.repeat_state && p.repeat_state !== "off" ? " on" : ""}" data-do="rep" aria-label="Repeat"><svg><use href="#i-repeat"/></svg>${p.repeat_state === "track" ? "<em>1</em>" : ""}</button>
+        </div>
+        <div class="ipn-hint">Swipe the cover to skip · tap it for Cover Flow</div>
+      </div>`;
+    },
+    key(){ const p = st.player; return p && p.item ? p.item.uri + "|" + p.shuffle_state + "|" + p.repeat_state + "|" + (st.playList ? st.playList.tracks.length : 0) : "-"; },
+    after(){ ipTick(); }
+  },
+  shelf: {
+    title: "Albums",
+    enter(){ openSource(sourceFor("shelf")); },
+    build(){ return `<div class="ip-host" data-host="1"></div>`; },
+    after(el){ el.querySelector(".ip-host").appendChild($("#shelfv")); renderShelf(); }
+  },
+  artists: {
+    title: "Artists",
+    enter(){ openSource(sourceFor("artists")); },
+    build(){ return `<div class="ip-host" data-host="1"></div>`; },
+    after(el){ el.querySelector(".ip-host").appendChild($("#shelfv")); renderArtists(); }
+  },
+  settings: {
+    title: "Settings",
+    build(){
+      const p = st.player || {}, rep = p.repeat_state || "off";
+      const dev = st.devices.find(d => d.id === st.deviceId);
+      const val = v => `<span class="ip-val">${esc(v)}</span>`;
+      return `<ul class="ip-menu">
+        ${ipRow("Shuffle", 'data-do="shuf"', val(p.shuffle_state ? "On" : "Off"))}
+        ${ipRow("Repeat", 'data-do="rep"', val(rep === "track" ? "One" : rep === "context" ? "All" : "Off"))}
+        ${ipRow("Play On", 'data-go="devices"', val(dev ? (dev.id === st.sdkDevice ? "This browser" : dev.name) : "—") + chev)}
+        ${ipRow("Classic View", 'data-do="classic"', chev)}
+        ${ipRow("Sign Out", 'data-do="signout"')}
+        ${ipRow("About", 'data-go="about"', chev)}
+      </ul>`;
+    },
+    key(){ const p = st.player || {}; return [p.shuffle_state, p.repeat_state, st.deviceId, st.devices.length].join("|"); }
+  },
+  devices: {
+    title: "Play On",
+    enter(){ loadDevices(); },
+    build(){
+      if (!st.devices.length) return `<div class="ip-empty">No devices found.<br>Open Spotify on your phone or computer.</div>`;
+      return `<ul class="ip-menu">${st.devices.map(d => ipRow(d.id === st.sdkDevice ? "This browser" : d.name, `data-dev="${esA(d.id)}"`,
+        d.id === st.deviceId ? `<span class="ip-check">✓</span>` : "", d.type || "")).join("")}</ul>`;
+    },
+    key(){ return st.devices.map(d => d.id).join(",") + "|" + st.deviceId; }
+  },
+  about: {
+    title: "About",
+    build(){ return `<ul class="ip-menu ip-about">${ipRow("Old Tunes", "", `<span class="ip-val">Spotify player</span>`)}${ipRow("Playlists", "", `<span class="ip-val">${st.playlists.length}</span>`)}${ipRow("Albums on shelf", "", `<span class="ip-val">${shelfGet().length}</span>`)}${ipRow("Artists on wall", "", `<span class="ip-val">${artGet().length}</span>`)}${ipRow("Version", "", `<span class="ip-val">${BUILD.slice(0, 8)}</span>`)}</ul>`; }
+  }
+};
+
+/* ---------- page stack ---------- */
+function ipSpec(name){ const [k, ...rest] = name.split(":"); return { k, arg: rest.join(":"), page: IPages[k] }; }
+function ipTitle(entry){ const t = entry.page.title; return typeof t === "function" ? t(entry.arg) : t; }
+function ipRender(entry, keepScroll){
+  const top = keepScroll ? entry.el.scrollTop : 0;
+  if (entry.k === "shelf" || entry.k === "artists") { if (!entry.built) { entry.el.innerHTML = entry.page.build(entry.arg); entry.built = true; entry.page.after && entry.page.after(entry.el, entry.arg); } return; }
+  entry.el.innerHTML = entry.page.build(entry.arg);
+  entry.key = entry.page.key ? entry.page.key(entry.arg) : "";
+  entry.page.after && entry.page.after(entry.el, entry.arg);
+  entry.el.scrollTop = top;
+}
+function ipBar(){
+  const top = IP.stack[IP.stack.length - 1];
+  $("#ipTitle").textContent = top ? ipTitle(top) : "Old Tunes";
+  $("#ipBack").classList.toggle("show", IP.stack.length > 1);
+}
+function ipPush(name, instant){
+  const { k, arg, page } = ipSpec(name); if (!page) return;
+  const el = document.createElement("div");
+  el.className = "ip-page";
+  const entry = { k, arg, page, el, name };
+  page.enter && page.enter(arg);
+  IP.stack.push(entry);
+  $("#ipStack").appendChild(el);
+  ipRender(entry);
+  const prev = IP.stack[IP.stack.length - 2];
+  if (!instant && prev) {
+    el.style.transform = "translateX(100%)"; el.getBoundingClientRect();
+    el.classList.add("anim"); prev.el.classList.add("anim");
+    el.style.transform = ""; prev.el.style.transform = "translateX(-30%)";
+  } else if (prev) prev.el.style.transform = "translateX(-30%)";
+  ipVisibility(); ipBar();
+}
+function ipPop(){
+  if (IP.stack.length < 2) return;
+  const top = IP.stack.pop(), prev = IP.stack[IP.stack.length - 1];
+  if ((top.k === "shelf" || top.k === "artists") && top.el.contains($("#shelfv"))) $("main").appendChild($("#shelfv"));
+  top.el.classList.add("anim"); prev.el.classList.add("anim");
+  top.el.style.transform = "translateX(100%)"; prev.el.style.transform = "";
+  setTimeout(() => top.el.remove(), 320);
+  // returning to a page that shows a list from another place: make it current again
+  if (prev.page.enter && (prev.k === "songs" || prev.k === "shelf" || prev.k === "artists")) prev.page.enter(prev.arg);
+  if (prev.k === "shelf" || prev.k === "artists") { prev.el.querySelector(".ip-host").appendChild($("#shelfv")); prev.k === "shelf" ? renderShelf() : renderArtists(); }
+  else ipRefresh(true);
+  ipVisibility(); ipBar();
+}
+function ipVisibility(){ IP.stack.forEach((e, i) => e.el.style.visibility = i >= IP.stack.length - 2 ? "" : "hidden"); }
+function ipRefresh(force){
+  if (!IP.on) return;
+  const top = IP.stack[IP.stack.length - 1]; if (!top || top.k === "shelf" || top.k === "artists") return;
+  const key = top.page.key ? top.page.key(top.arg) : "";
+  if (force || key !== top.key) ipRender(top, true);
+  ipBar();
+}
+
+/* ---------- main menu art (pans slowly, like the iPod's split screen) ---------- */
+function ipArtImages(){
+  const out = [];
+  const it = ipPlaying(); if (it) { const i = bestImg(it.album ? it.album.images : []); if (i) out.push(i); }
+  for (const p of st.playlists) { const i = bestImg(p.images || []); if (i && !out.includes(i)) out.push(i); if (out.length > 12) break; }
+  for (const a of shelfGet()) { if (a.img && !out.includes(a.img)) out.push(a.img); if (out.length > 18) break; }
+  return out;
+}
+function ipArtStart(){
+  clearInterval(IP.artT);
+  const show = () => {
+    const box = $("#ipArt"); if (!box) return clearInterval(IP.artT);
+    const imgs = ipArtImages();
+    if (!imgs.length) { box.innerHTML = `<div class="ip-art-ph"><svg><use href="#i-note"/></svg></div>`; return; }
+    const src = imgs[IP.artIdx++ % imgs.length];
+    const d = document.createElement("div");
+    d.className = "ip-art-img" + (IP.artIdx % 2 ? " l" : " r");
+    d.style.backgroundImage = `url("${src.replace(/"/g, "%22")}")`;
+    box.appendChild(d);
+    requestAnimationFrame(() => d.classList.add("in"));
+    while (box.children.length > 2) box.firstChild.remove();
+  };
+  show(); IP.artT = setInterval(show, 6000);
+}
+
+/* ---------- now playing ticks ---------- */
+function ipTick(){
+  const p = st.player, it = p && p.item;
+  $("#ipStatPP").setAttribute("href", p && p.is_playing ? "#i-play" : "#i-pause");
+  $("#ipStat").classList.toggle("idle", !it);
+  const top = IP.stack[IP.stack.length - 1];
+  if (!top || top.k !== "np" || !it || !$("#ipFill")) return;
+  const pos = progressNow(), dur = it.duration_ms || 1, pct = Math.min(100, pos / dur * 100);
+  if (!IP.scrub) { $("#ipFill").style.width = pct + "%"; $("#ipKnob").style.left = pct + "%"; $("#ipEl").textContent = fmt(pos); $("#ipRem").textContent = "-" + fmt(dur - pos); }
+  const pp = $("#ipPP"); if (pp) pp.setAttribute("href", p.is_playing ? "#i-pause" : "#i-play");
+}
+
+/* ---------- actions ---------- */
+function ipDo(what, row){
+  const top = IP.stack[IP.stack.length - 1];
+  const src = top && top.k === "songs" ? sourceFor(top.arg) : st.current;
+  switch (what) {
+    case "coverflow": return openNp();
+    case "shufall": { const l = sourceFor("liked"); openSource(l); playContext(true); return ipPush("np"); }
+    case "playctx": if (src) { openSource(src); playContext(false); ipPush("np"); } return;
+    case "shufctx": if (src) { openSource(src); playContext(true); ipPush("np"); } return;
+    case "pp": return togglePlay();
+    case "next": return $("#nextBtn").click();
+    case "prev": return $("#prevBtn").click();
+    case "shuf": $("#shufBtn").click(); return setTimeout(() => ipRefresh(true), 60);
+    case "rep": $("#repBtn").click(); return setTimeout(() => ipRefresh(true), 60);
+    case "signout": if (st.demo) return toast("Demo mode"); return logout(false);
+    case "classic": return ipSetOn(false);
+  }
+}
+function ipSetOn(on){
+  IP.on = on; store.set("ot_ui", on ? "ipod" : "classic");
+  document.body.classList.toggle("ipod-on", on);
+  if (!on) {
+    $("main").appendChild($("#shelfv"));
+    if (st.current && (st.current.kind === "shelf" || st.current.kind === "artists")) openSource(sourceFor("liked"));
+    renderSide(); renderTable();
+    toast("Classic view. Switch back from the menu: iPod View.", 4000);
+  } else {
+    while (IP.stack.length > 1) IP.stack.pop().el.remove();
+    IP.stack[0].el.style.transform = ""; ipVisibility(); ipRefresh(true);
+  }
+}
+
+/* ---------- events ---------- */
+function bindIpod(){
+  const stack = $("#ipStack");
+  // the iPod's blue highlight follows your finger
+  stack.addEventListener("pointerdown", e => { const r = e.target.closest(".ip-row"); if (r && !e.target.closest(".ip-star")) r.classList.add("hl"); });
+  const clear = () => stack.querySelectorAll(".ip-row.hl").forEach(r => r.classList.remove("hl"));
+  ["pointerup", "pointercancel"].forEach(ev => stack.addEventListener(ev, () => setTimeout(clear, 140)));
+  stack.addEventListener("scroll", clear, true);
+  stack.addEventListener("click", e => {
+    const star = e.target.closest("[data-star]");
+    if (star) { e.stopPropagation(); favToggle(star.dataset.star); return ipRefresh(true); }
+    const go = e.target.closest("[data-go]"); if (go) return ipPush(go.dataset.go);
+    const d = e.target.closest("[data-do]"); if (d) return ipDo(d.dataset.do, d);
+    const dv = e.target.closest("[data-dev]");
+    if (dv) { const sel = $("#dev"); sel.value = dv.dataset.dev; sel.dispatchEvent(new Event("change")); setTimeout(() => ipRefresh(true), 300); return; }
+    const sr = e.target.closest(".ip-songs [data-n]");
+    if (sr) { const top = IP.stack[IP.stack.length - 1]; const s = sourceFor(top.arg); if (st.current !== s) openSource(s); playTrackN(+sr.dataset.n); ipPush("np"); }
+  });
+  $("#ipBack").onclick = ipPop;
+  $("#ipStat").onclick = () => { if (ipPlaying()) { const t = IP.stack[IP.stack.length - 1]; if (t.k !== "np") ipPush("np"); } };
+
+  // swipe right to go back (the page follows your finger)
+  dragTracker(stack, {
+    accept: e => IP.stack.length > 1 && !e.target.closest(".ipn-cover,.ipn-bar,.albumv"),
+    onStart: g => {
+      if (g.mode !== "h") return false;
+      g.top = IP.stack[IP.stack.length - 1]; g.prev = IP.stack[IP.stack.length - 2];
+      g.top.el.classList.remove("anim"); g.prev.el.classList.remove("anim");
+    },
+    onMove: (g, dx) => {
+      const x = Math.max(0, dx), W = stack.clientWidth;
+      g.top.el.style.transform = `translateX(${x}px)`;
+      g.prev.el.style.transform = `translateX(${-30 + 30 * x / W}%)`;
+    },
+    onEnd: (g, dx, dy, cancelled) => {
+      if (!cancelled && (dx > stack.clientWidth * 0.33 || g.vx > 0.5)) ipPop();
+      else { g.top.el.classList.add("anim"); g.prev.el.classList.add("anim"); g.top.el.style.transform = ""; g.prev.el.style.transform = "translateX(-30%)"; }
+      swallowNextClick();
+    }
+  });
+  // now playing: swipe the cover to skip
+  dragTracker(stack, {
+    accept: e => !!e.target.closest(".ipn-cover"),
+    onStart: g => { if (g.mode !== "h") return false; g.c = $(".ipn-cover"); g.c.style.transition = "none"; },
+    onMove: (g, dx) => { g.c.style.transform = `translateX(${dx * 0.5}px) rotate(${dx * 0.02}deg)`; },
+    onEnd: (g, dx) => {
+      g.c.style.transition = "transform .25s ease-out"; g.c.style.transform = "";
+      if (Math.abs(dx) > 50) ipDo(dx < 0 ? "next" : "prev");
+      swallowNextClick();
+    }
+  });
+  // scrub the progress bar
+  stack.addEventListener("pointerdown", e => {
+    const bar = e.target.closest("#ipBar"); const it = ipPlaying(); if (!bar || !it) return;
+    IP.scrub = true; try { bar.setPointerCapture(e.pointerId); } catch(_){}
+    const at = ev => { const r = bar.getBoundingClientRect(), f = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+      $("#ipFill").style.width = f * 100 + "%"; $("#ipKnob").style.left = f * 100 + "%"; $("#ipEl").textContent = fmt(f * it.duration_ms); return Math.round(f * it.duration_ms); };
+    at(e);
+    const mv = ev => at(ev), up = ev => { bar.removeEventListener("pointermove", mv); bar.removeEventListener("pointerup", up); IP.scrub = false; seekTo(at(ev)); };
+    bar.addEventListener("pointermove", mv); bar.addEventListener("pointerup", up);
+  });
+
+  // keep pages in step with the rest of the app
+  const _side = renderSide, _table = renderTable, _np = renderNowPlaying, _lcd = renderLcd;
+  renderSide = function(){ _side(); if (!IP.on) $("#lib").insertAdjacentHTML("beforeend", `<li data-ipod="1"><svg><use href="#i-note"/></svg><span>iPod View</span></li>`); ipRefresh(); };
+  renderTable = function(){ _table(); ipRefresh(); };
+  renderNowPlaying = function(){ _np(); ipRefresh(); };
+  renderLcd = function(){ _lcd(); if (IP.on) ipTick(); };
+  const _rd = renderDevices; renderDevices = function(){ _rd(); ipRefresh(); };
+  $("#lib").addEventListener("click", e => { if (e.target.closest("[data-ipod]")) { e.stopPropagation(); ipSetOn(true); } }, true);
+  document.addEventListener("keydown", e => {
+    if (!IP.on || e.target.matches("input,select,textarea") || st.npOpen || $("#albumv").classList.contains("show")) return;
+    if (e.key === "Escape" || e.key === "Backspace" || e.key === "ArrowLeft") { e.preventDefault(); e.stopImmediatePropagation(); ipPop(); }
+  }, true);
+
+  document.body.classList.toggle("ipod-on", IP.on);
+  ipPush("main", true);
+  if (!IP.on) renderSide();
+}
+
 async function start(){
-  bind(); bindNp(); bindPress(); bindLens(); bindShelf(); bindArtists(); bindGestures();
+  bind(); bindNp(); bindPress(); bindLens(); bindShelf(); bindArtists(); bindGestures(); bindIpod();
   renderSide(); renderLcd();
   setInterval(renderLcd, 250);
   setInterval(() => { st.lineToggle++; }, 5000);
