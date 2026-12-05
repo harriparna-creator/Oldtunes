@@ -13,6 +13,9 @@ final class WebViewController: UIViewController {
 
     private var webView: WKWebView!
     private var authSession: ASWebAuthenticationSession?
+    private let tick = UISelectionFeedbackGenerator()
+    private let press = UIImpactFeedbackGenerator(style: .medium)
+    private let edge = UIImpactFeedbackGenerator(style: .rigid)
     private let background = UIColor(red: 0.067, green: 0.067, blue: 0.067, alpha: 1)
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
@@ -25,9 +28,10 @@ final class WebViewController: UIViewController {
         config.applicationNameForUserAgent = "OldTunesApp/1.0 Mobile/15E148 Safari/604.1"
 
         let content = WKUserContentController()
-        let flag = "window.OT_NATIVE = { redirect: '\(Self.home.absoluteString)', platform: 'ios', version: 1 };"
+        let flag = "window.OT_NATIVE = { redirect: '\(Self.home.absoluteString)', platform: 'ios', version: 2, haptics: true };"
         content.addUserScript(WKUserScript(source: flag, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         content.add(WeakScriptHandler(self), name: "otAuth")
+        content.add(WeakScriptHandler(self), name: "otHaptic")   // little clicks from the scroll wheel
         config.userContentController = content
 
         webView = WKWebView(frame: .zero, configuration: config)
@@ -70,6 +74,14 @@ final class WebViewController: UIViewController {
 extension WebViewController: WKScriptMessageHandler, ASWebAuthenticationPresentationContextProviding {
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "otHaptic" {
+            switch message.body as? String {
+            case "press": press.impactOccurred(intensity: 0.7); press.prepare()
+            case "edge":  edge.impactOccurred(intensity: 0.5); edge.prepare()
+            default:      tick.selectionChanged(); tick.prepare()
+            }
+            return
+        }
         guard message.name == "otAuth",
               let string = message.body as? String,
               let url = URL(string: string),

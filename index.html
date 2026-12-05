@@ -896,7 +896,7 @@ const SCOPES = [
 // Inside the Old Tunes iPhone app, the native shell sets window.OT_NATIVE and runs Spotify sign-in in the
 // system sign-in sheet. Spotify sends the result to this page (the https address you registered); when the
 // sign-in was started by the app, this page just hands the result straight back to the app.
-const BUILD = "20261205072613";      // changes with every update; used to pick up new versions straight away
+const BUILD = "20261205073345";      // changes with every update; used to pick up new versions straight away
 const NATIVE = window.OT_NATIVE || null;
 const BOUNCE = (() => {
   const p = new URLSearchParams(location.search);
@@ -2818,10 +2818,23 @@ body.dark .mw b,.ip-dark .mw b,[data-theme=dark] .mw b{background:rgba(255,255,2
    Circle your thumb around it to step through the rows one by one; press the centre to open the highlighted row. */
 (function miniWheel(){
   const STEP = 24, IDLE = 2200;                      // degrees per row, ms before it fades
+  // haptics: the iPhone app taps the Taptic Engine directly; Safari gets the same tick from a hidden iOS switch
+  let hapSwitch = null;
+  function haptic(kind){
+    try {
+      const h = window.webkit && webkit.messageHandlers && webkit.messageHandlers.otHaptic;
+      if (h) return h.postMessage(kind || "tick");
+      if (navigator.vibrate && !/iP(hone|ad|od)/.test(navigator.userAgent)) return navigator.vibrate(kind === "press" ? 12 : 5);
+      if (!hapSwitch) { hapSwitch = document.createElement("label"); hapSwitch.setAttribute("aria-hidden", "true");
+        hapSwitch.style.cssText = "position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+        hapSwitch.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(hapSwitch); }
+      hapSwitch.click();
+    } catch (e) {}
+  }
   let w, stack, hideT = 0, sel = null, drag = null, angle = 0;
   const topPage = () => (typeof IP !== "undefined" && IP.on !== false && IP.stack.length) ? IP.stack[IP.stack.length - 1].el : null;
   const rows = pg => [...pg.querySelectorAll(".ip-row")].filter(r => r.offsetParent && r.getBoundingClientRect().height > 0);
-  const usable = pg => pg && !pg.classList.contains("np") && rows(pg).length >= 6;
+  const usable = pg => pg && !pg.classList.contains("np") && !pg.querySelector(".pk-bar") && rows(pg).length >= 6;   // not on the song picker: its Add button sits there
   function show(){ const pg = topPage(); if (!usable(pg)) return hide(); w.classList.add("on"); clearTimeout(hideT); hideT = setTimeout(() => { if (!drag) hide(); }, IDLE); }
   function hide(){ clearTimeout(hideT); if (w.classList.contains("on")) { w.classList.add("leaving"); setTimeout(() => w.classList.remove("leaving"), 450); } w.classList.remove("on", "drag", "press"); setSel(null); }   // "leaving" keeps catching taps for a moment so none fall through
   let selIdx = -1;
@@ -2837,21 +2850,22 @@ body.dark .mw b,.ip-dark .mw b,[data-theme=dark] .mw b{background:rgba(255,255,2
     if (i >= 0) { const b = sel.getBoundingClientRect(); if (b.bottom < v.top - 2 || b.top > v.bottom + 72) i = -1; }   // only re-anchor if you scrolled it right away
     if (i < 0) { const f = list.findIndex(r => r.getBoundingClientRect().bottom > v.top + 8); i = (f < 0 ? 0 : f) - dir; }
     i = Math.max(0, Math.min(list.length - 1, i + dir));
-    const r = list[i]; if (r === sel) return;
+    const r = list[i]; if (r === sel) { if (!drag || !drag.edge) haptic("edge"); if (drag) drag.edge = true; return; }   // one bump at the top or bottom
+    if (drag) drag.edge = false;
     setSel(r, i);
     const b = r.getBoundingClientRect();
     let d = 0;
     if (b.top < v.top + 2) d = b.top - v.top - 2;
     else if (b.bottom > v.bottom) d = b.bottom - v.bottom;
     if (d) pg.scrollTop = Math.round(pg.scrollTop + d);
-    if (navigator.vibrate) navigator.vibrate(4);
+    haptic("tick");
   }
   // iOS ignores scrollTop while a flick is still coasting, so stop the coasting first
   function stopMomentum(pg){ if (!pg) return; const t = pg.scrollTop; pg.style.overflowY = "hidden"; void pg.offsetHeight; pg.style.overflowY = ""; pg.scrollTop = t; }
   const ang = e => { const c = w.getBoundingClientRect(); return Math.atan2(e.clientY - (c.top + c.height / 2), e.clientX - (c.left + c.width / 2)) * 180 / Math.PI; };
   function init(){
     stack = document.getElementById("ipStack"); if (!stack) return setTimeout(init, 300);
-    w = document.createElement("div"); w.className = "mw"; w.innerHTML = "<b></b><i></i>"; stack.appendChild(w);
+    w = document.createElement("div"); w.className = "mw"; w.innerHTML = "<b></b><i></i>"; stack.prepend(w);   // first child, so ".ip-page:last-child" still finds the top page
     const tick = w.querySelector("b");
     stack.addEventListener("scroll", e => { if (e.target !== w && !drag) show(); }, true);
     w.addEventListener("pointerdown", e => {
@@ -2869,7 +2883,7 @@ body.dark .mw b,.ip-dark .mw b,[data-theme=dark] .mw b{background:rgba(255,255,2
     });
     const end = e => {
       if (!drag) return; const d = drag; drag = null; w.classList.remove("drag", "press");
-      if (d.centre && !d.moved && sel) { const r = sel; r.click(); clearTimeout(hideT); hideT = setTimeout(hide, 400); return; }   // stay put briefly so the tap does not fall through to the row underneath
+      if (d.centre && !d.moved && sel) { const r = sel; haptic("press"); r.click(); clearTimeout(hideT); hideT = setTimeout(hide, 400); return; }   // stay put briefly so the tap does not fall through to the row underneath
       show();
     };
     w.addEventListener("pointerup", end); w.addEventListener("pointercancel", end);

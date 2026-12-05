@@ -949,6 +949,23 @@ body.ip-dark .aqua.grey{background:#3a3a3c;color:#f2f2f7}
 .eq-band input{-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:30px;flex:1;accent-color:var(--ip-acc)}
 .eq-band small{font-size:11px;color:var(--ip-sub);font-weight:600}
 /* song menu */
+.pl-opt[disabled]{opacity:.55;cursor:default}
+.pl-have{font-weight:400;opacity:.7}
+.pk-top{position:sticky;top:0;z-index:3;display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--ip-bg,#fff);border-bottom:1px solid var(--ip-line,#eee)}
+.pk-q{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid var(--ip-line,#ddd);background:var(--ip-card,#f2f2f4);color:var(--ip-fg,#111);padding:0 12px;font:16px -apple-system,system-ui,sans-serif}
+.pk-top .ip-pill{white-space:nowrap;padding:8px 12px}
+.pk-list{padding-bottom:84px}
+.ip-row.pk{user-select:none;-webkit-user-select:none}
+.ip-row{-webkit-touch-callout:none}
+.pk-box{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ip-sub,#aaa);display:flex;align-items:center;justify-content:center;font:700 14px/1 -apple-system,system-ui,sans-serif;font-style:normal;color:#fff;margin-left:8px;transition:background .15s,border-color .15s}
+.ip-row.pk.on .pk-box{background:var(--ip-acc,#2f6fd0);border-color:var(--ip-acc,#2f6fd0)}
+.ip-row.pk.was{opacity:.45}
+.ip-row.pk.was .pk-box{border-color:transparent;color:var(--ip-sub,#888)}
+.ip-row.pk:active,.ip-row.pk.hl{background:none!important;color:inherit!important}
+.ip-row.pk:active small,.ip-row.pk.hl small{color:var(--ip-sub,#777)!important}
+.pk-bar{position:sticky;bottom:0;z-index:3;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--ip-bg,#fff) 30%)}
+.pk-bar .ip-pill{width:100%;padding:13px;font-size:16px}
+.pk-bar .ip-pill[disabled]{opacity:.45}
 .pl-two{display:flex;gap:6px}.pl-two .pl-opt{flex:1;text-align:center;font-weight:600}
 /* clock mode */
 .clockv{position:fixed;inset:0;z-index:36;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;overflow:hidden;background:#000;
@@ -1214,7 +1231,7 @@ async function importFiles(files){
   toast(`Adding ${files.length} song${files.length === 1 ? "" : "s"}…`, 60000);
   await loadTagReader();
   const known = new Set(st.lib.map(t => t.fileKey));
-  let added = 0, n = 0;
+  let added = 0, n = 0; const newIds = [];
   for (const f of files) {
     n++;
     const fileKey = f.name + "|" + f.size;
@@ -1239,12 +1256,15 @@ async function importFiles(files){
     };
     await DB.put("files", { id, blob: f });
     await DB.put("tracks", rec);
-    known.add(fileKey); added++;
+    known.add(fileKey); added++; newIds.push(id);
     if (n % 5 === 0) toast(`Adding songs… ${n}/${files.length}`, 60000);
   }
   await loadLibrary();
   toast(added ? `Added ${added} song${added === 1 ? "" : "s"}` : "Those songs are already in your library");
+  if (added) bulkMenu(newIds, `Added ${added} song${added === 1 ? "" : "s"}`, "Done", IMPORT_TO);   // file them into a playlist right away
+  IMPORT_TO = null;
 }
+let IMPORT_TO = null;   // playlist you were looking at when you tapped Add Music
 function pickFiles(){ $("#filePick").value = ""; $("#filePick").click(); }
 
 /* ---------------- library in memory ---------------- */
@@ -1314,6 +1334,17 @@ async function addToPlaylist(pid, trackId){
   const src = st.cache[pid]; if (src) fillSource(src);
   if (st.current && st.current.id === pid) renderTable();
   toast(`Added to ${p.name}`);
+}
+async function addManyToPlaylist(pid, ids){
+  const p = st.playlists.find(x => x.id === pid); if (!p) return 0;
+  const have = new Set(p.ids); let n = 0;
+  for (const id of ids) if (!have.has(id) && st.byId.has(id)) { p.ids.push(id); have.add(id); n++; }
+  await DB.put("playlists", p);
+  const src = st.cache[pid]; if (src) fillSource(src);
+  if (st.current && st.current.id === pid) renderTable();
+  toast(n ? `Added ${n} song${n === 1 ? "" : "s"} to ${p.name}` : `They're all in ${p.name} already`);
+  ipRefresh(true);
+  return n;
 }
 async function removeFromPlaylist(pid, trackId){
   const p = st.playlists.find(x => x.id === pid); if (!p) return;
@@ -1673,12 +1704,12 @@ function showSetup(){}
 /* ---------------- song menu: add to playlist, remove, delete ---------------- */
 function songMenu(trackId){
   const t = st.byId.get(trackId); if (!t) return;
-  const src = st.current, inPl = src && src.kind === "playlist";
+  const src = st.current, inPl = src && src.kind === "playlist" && ((st.playlists.find(p => p.id === src.id) || {}).ids || []).includes(trackId);
   const sh = $("#plSheet");
   sh.innerHTML = `<b>${esc(t.name)}</b><p>${esc(t.artist)} — ${esc(t.album)}</p>
     <div class="pl-list">
       <div class="pl-two"><button class="pl-opt" data-qn="1">↪ Play Next</button><button class="pl-opt" data-ql="1">≡ Play Later</button></div>
-      ${st.playlists.map(p => `<button class="pl-opt" data-add="${esc(p.id)}">＋ Add to “${esc(p.name)}”</button>`).join("")}
+      ${st.playlists.map(p => p.ids.includes(trackId) ? `<button class="pl-opt" disabled>✓ In “${esc(p.name)}”</button>` : `<button class="pl-opt" data-add="${esc(p.id)}">＋ Add to “${esc(p.name)}”</button>`).join("")}
       <div class="pl-new"><input type="text" id="plNewName" placeholder="New playlist name" maxlength="60"><button class="pill" data-new="1">Create &amp; add</button></div>
       ${inPl ? `<button class="pl-opt" data-rm="1">Remove from “${esc(src.name)}”</button>
                 <button class="pl-opt" data-ren="1">Rename this playlist…</button>
@@ -1687,6 +1718,21 @@ function songMenu(trackId){
     </div>
     <div class="sheet-btns"><span class="aqua grey" data-close="1">Close</span></div>`;
   sh.dataset.id = trackId;
+  sh.classList.add("show");
+}
+let BULK = [];
+function bulkMenu(ids, title, closeLabel = "Close", first = null){
+  if (!ids.length) return toast("No songs here");
+  const sh = $("#plSheet"), n = ids.length;
+  const pls = [...st.playlists].sort((a, b) => (b.id === first) - (a.id === first));
+  sh.innerHTML = `<b>${esc(title)}</b><p>Add ${n === 1 ? "it" : n === 2 ? "both" : `all ${n}`} to a playlist</p>
+    <div class="pl-list">
+      ${pls.map(p => { const have = ids.filter(id => p.ids.includes(id)).length;
+        return `<button class="pl-opt" data-badd="${esA(p.id)}"${have === n ? " disabled" : ""}>${have === n ? "✓" : "＋"} ${esc(p.name)}${have ? `<small class="pl-have"> · ${have === n ? "already in" : have + " already in"}</small>` : ""}</button>`; }).join("")}
+      <div class="pl-new"><input type="text" id="plNewName" placeholder="New playlist name" maxlength="60"><button class="pill" data-bnew="1">Create &amp; add</button></div>
+    </div>
+    <div class="sheet-btns"><span class="aqua grey" data-close="1">${esc(closeLabel)}</span></div>`;
+  BULK = ids.slice(); sh.dataset.id = ""; sh.dataset.pl = "";
   sh.classList.add("show");
 }
 function playlistMenu(pid){
@@ -1721,7 +1767,9 @@ function bindMusic(){
     const pid = sh.dataset.pl || (cur && cur.kind === "playlist" ? cur.id : null);
     const close = () => { sh.classList.remove("show"); sh.dataset.pl = ""; };
     if (b.dataset.close) return close();
-    if (b.dataset.add) { await addToPlaylist(b.dataset.add, id); return close(); }
+    if (b.dataset.add) { await addToPlaylist(b.dataset.add, id); ipRefresh(true); return close(); }
+    if (b.dataset.badd) { await addManyToPlaylist(b.dataset.badd, BULK); return close(); }
+    if (b.dataset.bnew) { const name = $("#plNewName").value.trim() || "Playlist " + (st.playlists.length + 1); const p = await newPlaylist(name); await addManyToPlaylist(p.id, BULK); return close(); }
     if (b.dataset.new) { const name = $("#plNewName").value.trim() || "Playlist " + (st.playlists.length + 1); const p = await newPlaylist(name); await addToPlaylist(p.id, id); return close(); }
     if (b.dataset.rm && pid) { await removeFromPlaylist(pid, id); return close(); }
     if (b.dataset.ren && pid) return playlistMenu(pid);
@@ -2759,7 +2807,7 @@ const IPages = {
       const mins = Math.round(a.tracks.reduce((s, t) => s + (t.dur || 0), 0) / 60000);
       return `<div class="ip-albhead"><div class="ip-bigcov">${cov(a.img)}</div>
           <div class="ip-albmeta"><b>${esc(a.name)}</b><span>${esc(a.artist)}</span><small>${[a.year, `${a.tracks.length} song${a.tracks.length === 1 ? "" : "s"}`, mins ? mins + " min" : ""].filter(Boolean).join(" · ")}</small>
-          <div class="ip-btns"><button class="ip-pill dark" data-do="playalbum">▶ Play</button><button class="ip-pill" data-do="shufalbum">Shuffle</button></div></div></div>
+          <div class="ip-btns"><button class="ip-pill dark" data-do="playalbum">▶ Play</button><button class="ip-pill" data-do="shufalbum">Shuffle</button><button class="ip-pill" data-do="addalbum" aria-label="Add album to a playlist">＋</button></div></div></div>
         <ul class="ip-menu ip-tracks">${a.tracks.map((t, i) => ipRow(t.name, `data-alb="${i}"`,
           (ipPlaying() && t.uri === st.player.item.uri ? `<svg class="ip-spk"><use href="#i-spk"/></svg>` : "") + `<span class="ip-val">${fmt(t.dur)}</span><button class="ip-more" data-more="${esA(t.id)}" aria-label="Options">•••</button>`,
           "", null).replace('<span class="ip-l">', `<span class="ip-no">${t.trackNo || i + 1}</span><span class="ip-l">`)).join("")}</ul>`;
@@ -2780,7 +2828,7 @@ const IPages = {
     build(arg){
       const a = artistsList().find(x => x.name.toLowerCase() === arg); if (!a) return `<div class="ip-empty">Artist not found</div>`;
       const songs = a.albums.flatMap(x => x.tracks);
-      return `<div class="ip-btns pad"><button class="ip-pill dark" data-do="playartist">▶ Play all</button><button class="ip-pill" data-do="shufartist">Shuffle</button></div>
+      return `<div class="ip-btns pad"><button class="ip-pill dark" data-do="playartist">▶ Play all</button><button class="ip-pill" data-do="shufartist">Shuffle</button><button class="ip-pill" data-do="addartist" aria-label="Add all to a playlist">＋</button></div>
         <div class="ip-grid">${a.albums.map(x => `<button class="ip-tile" data-go="album:${esA(x.id)}">${cov(x.img)}<b>${esc(x.name)}</b><small>${esc(x.year || `${x.tracks.length} songs`)}</small></button>`).join("")}</div>
         <div class="ip-sec">Songs</div><ul class="ip-menu ip-songs">${songRows(songs, "art")}</ul>`;
     },
@@ -2791,7 +2839,7 @@ const IPages = {
     enter(){ openSource(sourceFor("liked")); },
     build(){
       if (!st.lib.length) return ipEmpty();
-      return `<ul class="ip-menu ip-songs">${ipRow("Shuffle Songs", 'data-do="shufall"', `<i class="ip-shuf"></i>`)}${songRows(sourceFor("liked").tracks, "lib")}</ul>`;
+      return `<ul class="ip-menu ip-songs">${ipRow("Shuffle Songs", 'data-do="shufall"', `<i class="ip-shuf"></i>`)}${ipRow("Add Songs to a Playlist…", 'data-go="pick:"', `<span class="ip-val">＋</span>`)}${songRows(sourceFor("liked").tracks, "lib")}</ul>`;
     },
     key: plKey
   },
@@ -2813,11 +2861,26 @@ const IPages = {
       const covers = [...new Set(s.tracks.map(t => t.img).filter(Boolean))].slice(0, 4);
       const head = `<div class="ip-albhead"><div class="ip-bigcov mosaic n${covers.length}">${covers.length ? covers.map(u => cov(u)).join("") : cov("")}</div>
         <div class="ip-albmeta"><b>${esc(s.name)}</b><small>${s.tracks.length} song${s.tracks.length === 1 ? "" : "s"}</small>
-        <div class="ip-btns">${s.tracks.length ? `<button class="ip-pill dark" data-do="playlist">▶ Play</button><button class="ip-pill" data-do="shuflist">Shuffle</button>` : ""}${s.kind === "playlist" ? `<button class="ip-pill" data-do="plmenu">Edit</button>` : ""}</div></div></div>`;
-      if (!s.tracks.length) return head + `<div class="ip-empty sm">${s.kind === "playlist" ? "Empty. Add songs with ••• on any song." : "No songs yet."}</div>`;
+        <div class="ip-btns">${s.tracks.length ? `<button class="ip-pill dark" data-do="playlist">▶ Play</button><button class="ip-pill" data-do="shuflist">Shuffle</button>` : ""}${s.kind === "playlist" ? `<button class="ip-pill" data-go="pick:${esA(s.id)}">＋ Add Songs</button><button class="ip-pill" data-do="plmenu">Edit</button>` : s.tracks.length ? `<button class="ip-pill" data-do="addlist" aria-label="Add these to a playlist">＋</button>` : ""}</div></div></div>`;
+      if (!s.tracks.length) return head + `<div class="ip-empty sm">${s.kind === "playlist" ? `Empty for now.<br><button class="ip-pill dark" data-go="pick:${esA(s.id)}">＋ Add Songs</button>` : "No songs yet."}</div>`;
       return head + `<ul class="ip-menu ip-songs">${songRows(s.tracks, "pl")}</ul>`;
     },
     key(arg){ const s = sourceFor(arg); return plKey() + "|" + (s ? s.name + s.tracks.length : ""); }
+  },
+  pick: {   // tick songs, then add them all at once. arg = playlist id, or empty to choose the playlist at the end
+    title(arg){ const p = st.playlists.find(x => x.id === arg); return p ? "Add to " + p.name : "Add Songs"; },
+    enter(arg){ if (PK.pid !== arg) { PK.pid = arg; PK.sel = new Set(); PK.q = ""; } },
+    build(arg){
+      if (!st.lib.length) return ipEmpty();
+      const p = st.playlists.find(x => x.id === arg), inPl = new Set(p ? p.ids : []);
+      const rows = pkVisible().map(t => { const was = inPl.has(t.id);
+        return `<li class="ip-row th pk${was ? " was" : ""}${PK.sel.has(t.id) ? " on" : ""}" data-pk="${esA(t.id)}">${cov(t.img, "ip-th")}<span class="ip-l">${esc(t.name)}<small>${esc(t.artist + (t.album ? " · " + t.album : ""))}</small></span><i class="pk-box">${was ? "✓" : ""}</i></li>`; }).join("");
+      return `<div class="pk-top"><input type="search" class="pk-q" placeholder="Search songs, artists, albums" value="${esA(PK.q)}" autocomplete="off"><button class="ip-pill" data-do="pkall">Select All</button></div>
+        <ul class="ip-menu ip-songs pk-list">${rows || `<li class="ip-empty sm">No matches</li>`}</ul>
+        <div class="pk-bar"><button class="ip-pill dark" data-do="pkgo" disabled>Add</button></div>`;
+    },
+    after(){ pkPaint(); },
+    key(arg){ const p = st.playlists.find(x => x.id === arg); return st.lib.length + "|" + (p ? p.ids.length : "") + "|" + PK.q; }
   },
   np: {
     title: "Now Playing",
@@ -2928,6 +2991,29 @@ const IPages = {
 };
 function ipEmpty(){ return `<div class="ip-empty">No music yet.<br><button class="ip-pill dark" data-do="add">＋ Add Music</button><br><small>Pick songs from Files: MP3, M4A/AAC, WAV and more.</small></div>`; }
 
+/* ---------- song picker ---------- */
+const PK = { pid: null, sel: new Set(), q: "" };
+function pkVisible(){
+  const q = PK.q.trim().toLowerCase(), p = st.playlists.find(x => x.id === PK.pid), inPl = new Set(p ? p.ids : []);
+  return [...st.lib]
+    .filter(t => !q || (t.name + " " + t.artist + " " + t.album).toLowerCase().includes(q))
+    .filter(t => !inPl.has(t.id) || !q)                       // while searching, hide what's already in
+    .sort((a, b) => (inPl.has(a.id) - inPl.has(b.id)) || ((st.recs.get(b.id) || {}).added || 0) - ((st.recs.get(a.id) || {}).added || 0));  // newest imports first
+}
+function pkPaint(){
+  const top = IP.stack[IP.stack.length - 1]; if (!top || top.k !== "pick") return;
+  const el = top.el, n = PK.sel.size;
+  el.querySelectorAll("[data-pk]").forEach(r => { const on = PK.sel.has(r.dataset.pk); r.classList.toggle("on", on); if (!r.classList.contains("was")) r.querySelector(".pk-box").textContent = on ? "✓" : ""; });
+  const go = el.querySelector("[data-do=pkgo]"); if (go) { go.disabled = !n; go.textContent = n ? `Add ${n} Song${n === 1 ? "" : "s"}` : "Tick songs to add"; }
+  const v = pkVisible().filter(t => !el.querySelector(`[data-pk="${CSS.escape(t.id)}"].was`));
+  const all = el.querySelector("[data-do=pkall]"); if (all) all.textContent = v.length && v.every(t => PK.sel.has(t.id)) ? "Select None" : "Select All";
+}
+async function pkCommit(){
+  const ids = [...PK.sel]; if (!ids.length) return;
+  if (!PK.pid) return bulkMenu(ids, `${ids.length} song${ids.length === 1 ? "" : "s"} picked`);
+  await addManyToPlaylist(PK.pid, ids); PK.sel = new Set(); PK.pid = null; ipPop();
+}
+
 /* ---------- page stack ---------- */
 function ipSpec(name){ const i = name.indexOf(":"), k = i < 0 ? name : name.slice(0, i), arg = i < 0 ? "" : name.slice(i + 1); return { k, arg, page: IPages[k] }; }
 const ipTitle = e => typeof e.page.title === "function" ? e.page.title(e.arg) : e.page.title;
@@ -3024,7 +3110,7 @@ function ipTick(){
 function ipDo(what){
   const top = IP.stack[IP.stack.length - 1];
   switch (what) {
-    case "add": return pickFiles();
+    case "add": { const x = top && top.k === "list" && st.playlists.find(p => p.id === top.arg); IMPORT_TO = x ? x.id : null; return pickFiles(); }
     case "hero": return ipPlaying() ? ipPush("np") : (st.lib.length ? ipPush("albums") : pickFiles());
     case "coverflow": { const t = engineTrack(); return cf2Open(t ? t.akey : null); }
     case "flow": { const t = engineTrack(); return cf2Open(t ? t.akey : null); }
@@ -3033,7 +3119,12 @@ function ipDo(what){
     case "playartist": case "shufartist": { const a = artistsList().find(x => x.name.toLowerCase() === top.arg); if (a) ipPlayList(a.albums.flatMap(x => x.tracks), 0, what === "shufartist"); return; }
     case "playlist": case "shuflist": { const s = sourceFor(top.arg); if (s) ipPlayList(s.tracks, 0, what === "shuflist", s.uri); return; }
     case "plmenu": return playlistMenu(top.arg);
-    case "newpl": return (async () => { const p = await newPlaylist("Playlist " + (st.playlists.length + 1)); ipPush("list:" + p.id); playlistMenu(p.id); })();
+    case "addalbum": { const a = st.albums.get(top.arg); return a && bulkMenu(a.tracks.map(t => t.id), a.name); }
+    case "addlist": { const x = sourceFor(top.arg); return x && bulkMenu(x.tracks.map(t => t.id), x.name); }
+    case "addartist": { const a = artistsList().find(x => x.name.toLowerCase() === top.arg); return a && bulkMenu(a.albums.flatMap(x => x.tracks).map(t => t.id), a.name); }
+    case "pkall": { const pp = st.playlists.find(x => x.id === PK.pid), v = pkVisible().filter(t => !(pp && pp.ids.includes(t.id))); const all = v.every(t => PK.sel.has(t.id)); v.forEach(t => all ? PK.sel.delete(t.id) : PK.sel.add(t.id)); return pkPaint(); }
+    case "pkgo": return pkCommit();
+    case "newpl": return (async () => { const p = await newPlaylist("Playlist " + (st.playlists.length + 1)); ipPush("list:" + p.id); ipPush("pick:" + p.id); playlistMenu(p.id); })();
     case "songmenu": { const t = engineTrack(); if (t) songMenu(t.id); return; }
     case "pp": return togglePlay();
     case "next": return $("#nextBtn").click();
@@ -3072,6 +3163,8 @@ function bindIpod(){
     const eqp = e.target.closest("[data-eqp]"); if (eqp) { FX.eqName = eqp.dataset.eqp; store.set("om_eq", FX.eqName); if (FX.eqName !== "Off") fxEnsure(); eqApply(); return ipRefresh(true); }
     const sl = e.target.closest("[data-sl]");
     if (sl) { if (sl.dataset.sl === "off") sleepSet(null); else { SL.min = +sl.dataset.slm; sleepSet(sl.dataset.sl, SL.min); } return setTimeout(ipPop, 250); }
+    const pk = e.target.closest("[data-pk]");
+    if (pk) { if (pk.classList.contains("was")) return toast("Already in this playlist"); const id = pk.dataset.pk; PK.sel.has(id) ? PK.sel.delete(id) : PK.sel.add(id); return pkPaint(); }
     const go = e.target.closest("[data-go]"); if (go) return ipPush(go.dataset.go);
     const d = e.target.closest("[data-do]"); if (d) return ipDo(d.dataset.do);
     const top = IP.stack[IP.stack.length - 1], row = e.target.closest("[data-alb],[data-lib],[data-pl],[data-art]"); if (!row) return;
@@ -3081,11 +3174,27 @@ function bindIpod(){
     else if (row.dataset.art != null) { const a = artistsList().find(x => x.name.toLowerCase() === top.arg); ipPlayList(a.albums.flatMap(x => x.tracks), +row.dataset.art, false); }
   });
   stack.addEventListener("input", e => {
+    if (e.target.classList.contains("pk-q")) {          // search inside the picker without losing the keyboard
+      PK.q = e.target.value; const top = IP.stack[IP.stack.length - 1], v = pkVisible();
+      const p = st.playlists.find(x => x.id === PK.pid), inPl = new Set(p ? p.ids : []);
+      top.el.querySelector(".pk-list").innerHTML = v.map(t => `<li class="ip-row th pk${inPl.has(t.id) ? " was" : ""}" data-pk="${esA(t.id)}">${cov(t.img, "ip-th")}<span class="ip-l">${esc(t.name)}<small>${esc(t.artist + (t.album ? " · " + t.album : ""))}</small></span><i class="pk-box">${inPl.has(t.id) ? "✓" : ""}</i></li>`).join("") || `<li class="ip-empty sm">No matches</li>`;
+      top.key = top.page.key(top.arg); return pkPaint();
+    }
     const b = e.target.closest("[data-eqb]"); if (!b) return;
     if (FX.eqName !== "Custom") { FX.custom = eqGains().slice(); FX.eqName = "Custom"; store.set("om_eq", "Custom"); }
     FX.custom[+b.dataset.eqb] = +b.value; store.set("om_eqc", JSON.stringify(FX.custom)); fxEnsure(); eqApply();
     stack.querySelectorAll("[data-eqp]").forEach(r => { const c = r.querySelector(".ip-check"); if (c) c.remove(); if (r.dataset.eqp === "Custom") r.insertAdjacentHTML("beforeend", `<span class="ip-check">✓</span>`); });
   });
+  // hold a song for half a second to open its menu (add to playlist etc.)
+  let lp = null;
+  stack.addEventListener("pointerdown", e => {
+    const r = e.target.closest(".ip-row"), more = r && r.querySelector("[data-more]"); if (!more || e.target.closest(".ip-more")) return;
+    lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; r.classList.remove("hl"); swallowNextClick(); if (navigator.vibrate) navigator.vibrate(10); songMenu(more.dataset.more); }, 480) };
+  });
+  stack.addEventListener("pointermove", e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 8) { clearTimeout(lp.t); lp = null; } });
+  ["pointerup", "pointercancel"].forEach(ev => stack.addEventListener(ev, () => { if (lp) { clearTimeout(lp.t); lp = null; } }));
+  stack.addEventListener("scroll", () => { if (lp) { clearTimeout(lp.t); lp = null; } }, true);
+  stack.addEventListener("contextmenu", e => { if (e.target.closest(".ip-row [data-more]") || e.target.closest(".ip-row")) e.preventDefault(); });
   $("#ipBack").onclick = ipPop;
   $("#ipStat").onclick = () => { if (ipPlaying() && IP.stack[IP.stack.length - 1].k !== "np") ipPush("np"); };
 
@@ -3722,10 +3831,23 @@ body.dark .mw b,.ip-dark .mw b,[data-theme=dark] .mw b{background:rgba(255,255,2
    Circle your thumb around it to step through the rows one by one; press the centre to open the highlighted row. */
 (function miniWheel(){
   const STEP = 24, IDLE = 2200;                      // degrees per row, ms before it fades
+  // haptics: the iPhone app taps the Taptic Engine directly; Safari gets the same tick from a hidden iOS switch
+  let hapSwitch = null;
+  function haptic(kind){
+    try {
+      const h = window.webkit && webkit.messageHandlers && webkit.messageHandlers.otHaptic;
+      if (h) return h.postMessage(kind || "tick");
+      if (navigator.vibrate && !/iP(hone|ad|od)/.test(navigator.userAgent)) return navigator.vibrate(kind === "press" ? 12 : 5);
+      if (!hapSwitch) { hapSwitch = document.createElement("label"); hapSwitch.setAttribute("aria-hidden", "true");
+        hapSwitch.style.cssText = "position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+        hapSwitch.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(hapSwitch); }
+      hapSwitch.click();
+    } catch (e) {}
+  }
   let w, stack, hideT = 0, sel = null, drag = null, angle = 0;
   const topPage = () => (typeof IP !== "undefined" && IP.on !== false && IP.stack.length) ? IP.stack[IP.stack.length - 1].el : null;
   const rows = pg => [...pg.querySelectorAll(".ip-row")].filter(r => r.offsetParent && r.getBoundingClientRect().height > 0);
-  const usable = pg => pg && !pg.classList.contains("np") && rows(pg).length >= 6;
+  const usable = pg => pg && !pg.classList.contains("np") && !pg.querySelector(".pk-bar") && rows(pg).length >= 6;   // not on the song picker: its Add button sits there
   function show(){ const pg = topPage(); if (!usable(pg)) return hide(); w.classList.add("on"); clearTimeout(hideT); hideT = setTimeout(() => { if (!drag) hide(); }, IDLE); }
   function hide(){ clearTimeout(hideT); if (w.classList.contains("on")) { w.classList.add("leaving"); setTimeout(() => w.classList.remove("leaving"), 450); } w.classList.remove("on", "drag", "press"); setSel(null); }   // "leaving" keeps catching taps for a moment so none fall through
   let selIdx = -1;
@@ -3741,21 +3863,22 @@ body.dark .mw b,.ip-dark .mw b,[data-theme=dark] .mw b{background:rgba(255,255,2
     if (i >= 0) { const b = sel.getBoundingClientRect(); if (b.bottom < v.top - 2 || b.top > v.bottom + 72) i = -1; }   // only re-anchor if you scrolled it right away
     if (i < 0) { const f = list.findIndex(r => r.getBoundingClientRect().bottom > v.top + 8); i = (f < 0 ? 0 : f) - dir; }
     i = Math.max(0, Math.min(list.length - 1, i + dir));
-    const r = list[i]; if (r === sel) return;
+    const r = list[i]; if (r === sel) { if (!drag || !drag.edge) haptic("edge"); if (drag) drag.edge = true; return; }   // one bump at the top or bottom
+    if (drag) drag.edge = false;
     setSel(r, i);
     const b = r.getBoundingClientRect();
     let d = 0;
     if (b.top < v.top + 2) d = b.top - v.top - 2;
     else if (b.bottom > v.bottom) d = b.bottom - v.bottom;
     if (d) pg.scrollTop = Math.round(pg.scrollTop + d);
-    if (navigator.vibrate) navigator.vibrate(4);
+    haptic("tick");
   }
   // iOS ignores scrollTop while a flick is still coasting, so stop the coasting first
   function stopMomentum(pg){ if (!pg) return; const t = pg.scrollTop; pg.style.overflowY = "hidden"; void pg.offsetHeight; pg.style.overflowY = ""; pg.scrollTop = t; }
   const ang = e => { const c = w.getBoundingClientRect(); return Math.atan2(e.clientY - (c.top + c.height / 2), e.clientX - (c.left + c.width / 2)) * 180 / Math.PI; };
   function init(){
     stack = document.getElementById("ipStack"); if (!stack) return setTimeout(init, 300);
-    w = document.createElement("div"); w.className = "mw"; w.innerHTML = "<b></b><i></i>"; stack.appendChild(w);
+    w = document.createElement("div"); w.className = "mw"; w.innerHTML = "<b></b><i></i>"; stack.prepend(w);   // first child, so ".ip-page:last-child" still finds the top page
     const tick = w.querySelector("b");
     stack.addEventListener("scroll", e => { if (e.target !== w && !drag) show(); }, true);
     w.addEventListener("pointerdown", e => {
@@ -3773,7 +3896,7 @@ body.dark .mw b,.ip-dark .mw b,[data-theme=dark] .mw b{background:rgba(255,255,2
     });
     const end = e => {
       if (!drag) return; const d = drag; drag = null; w.classList.remove("drag", "press");
-      if (d.centre && !d.moved && sel) { const r = sel; r.click(); clearTimeout(hideT); hideT = setTimeout(hide, 400); return; }   // stay put briefly so the tap does not fall through to the row underneath
+      if (d.centre && !d.moved && sel) { const r = sel; haptic("press"); r.click(); clearTimeout(hideT); hideT = setTimeout(hide, 400); return; }   // stay put briefly so the tap does not fall through to the row underneath
       show();
     };
     w.addEventListener("pointerup", end); w.addEventListener("pointercancel", end);
