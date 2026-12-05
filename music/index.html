@@ -2913,7 +2913,6 @@ const IPages = {
         ${ipRow("Shuffle", 'data-do="shuf"', val(p.shuffle_state ? "On" : "Off"))}
         ${ipRow("Repeat", 'data-do="rep"', val(rep === "track" ? "One" : rep === "context" ? "All" : "Off"))}
         ${ipRow("Appearance", 'data-do="theme"', val(TH.mode === "auto" ? "Auto" : TH.mode === "dark" ? "Dark" : "Light"))}
-        ${ipRow("Cover Colours", 'data-do="tint"', val(TH.tint ? "On" : "Off"), "Colour the app from the playing album")}
         ${ipRow("Equalizer", 'data-go="eq"', val(FX.eqName) + chev)}
         ${ipRow("Crossfade", 'data-do="xfade"', val(FX.xfade ? FX.xfade + " s" : "Off"), "Blend songs into each other")}
         ${ipRow("Sleep Timer", 'data-go="sleep"', val(SL.mode ? sleepLabel().replace("☾ ", "") : "Off") + chev)}
@@ -2924,7 +2923,7 @@ const IPages = {
         ${ipRow("Songs", "", val(st.lib.length))}${ipRow("Albums", "", val(st.albums.size))}${ipRow("Playlists", "", val(st.playlists.length))}
       </ul><div class="ip-note">Your music is stored on this device.</div>`;
     },
-    key(){ const p = st.player || {}; return [p.shuffle_state, p.repeat_state, st.lib.length, st.playlists.length, TH.mode, TH.tint, FX.eqName, FX.xfade, SL.mode, SH.on].join("|"); }
+    key(){ const p = st.player || {}; return [p.shuffle_state, p.repeat_state, st.lib.length, st.playlists.length, TH.mode, FX.eqName, FX.xfade, SL.mode, SH.on].join("|"); }
   }
 };
 function ipEmpty(){ return `<div class="ip-empty">No music yet.<br><button class="ip-pill dark" data-do="add">＋ Add Music</button><br><small>Pick songs from Files: MP3, M4A/AAC, WAV and more.</small></div>`; }
@@ -3049,7 +3048,6 @@ function ipDo(what){
     case "clock": return clockOpen();
     case "shake": return shakeToggle();
     case "xfade": { const o = [0, 2, 4, 6, 8, 12], i = (o.indexOf(FX.xfade) + 1) % o.length; FX.xfade = o[i]; store.set("om_xf", String(FX.xfade)); if (FX.xfade) fxEnsure(); return ipRefresh(true); }
-    case "tint": tintToggle(); return ipRefresh(true);
   }
 }
 function ipSetOn(on){
@@ -3153,7 +3151,30 @@ function bindIpod(){
 /* =================== Cover Flow: browse your albums by flipping through covers ===================
    Flick to move through every album; tap the middle album to flip it and see its songs; tap a song to play. */
 const CF2 = { albums: [], pos: 0, v: 0, target: 0, drag: false, settle: false, raf: 0, last: 0, els: new Map(), S: 240, flipped: false, open: false };
-function cfAlbums(){ return albumsSorted(); }
+// Remastered and original editions of the same album show as one cover.
+const REMASTER = /\s*(?:[-–—:]\s*)?[\(\[]?\s*(?:\d{4}\s+)?(?:digitally\s+)?remaster(?:ed)?(?:\s+(?:version|edition|\d{4}))*(?:\s+\d{4})?\s*[\)\]]?\s*$/i;
+const plain = s => String(s || "").replace(REMASTER, "").replace(REMASTER, "").trim();
+const isRemaster = s => REMASTER.test(String(s || ""));
+function cfAlbums(){
+  const groups = new Map();
+  for (const a of albumsSorted()) {
+    const k = (a.artist + "\u0001" + plain(a.name)).toLowerCase();
+    let g = groups.get(k);
+    if (!g) groups.set(k, g = { id: a.id, keys: [], name: plain(a.name) || a.name, artist: a.artist, img: "", year: "", parts: [] });
+    g.keys.push(a.id); g.parts.push(a);
+  }
+  return [...groups.values()].map(g => {
+    if (g.parts.length === 1) { const a = g.parts[0]; return { ...a, keys: [a.id] }; }
+    const orig = g.parts.find(a => !isRemaster(a.name)) || g.parts[0];
+    // one copy of each song; the remastered recording wins when both exist
+    const songs = new Map();
+    for (const a of [...g.parts].sort((x, y) => isRemaster(x.name) - isRemaster(y.name)))
+      for (const t of a.tracks) { const k = plain(t.name).toLowerCase(); const cur = songs.get(k); if (!cur || (isRemaster(a.name) || isRemaster(t.name))) songs.set(k, t); }
+    const tracks = [...songs.values()].map(t => ({ ...t, name: plain(t.name) || t.name })).sort((x, y) => (x.trackNo || 999) - (y.trackNo || 999) || x.name.localeCompare(y.name));
+    return { id: orig.id, keys: g.keys, uri: null, name: g.name, artist: g.artist, img: orig.img || g.parts.find(a => a.img)?.img || "",
+      year: orig.year || "", tracks, merged: g.parts.length };
+  });
+}
 function cf2Open(startId){
   CF2.albums = cfAlbums();
   if (!CF2.albums.length) return toast("Add some music first.");
@@ -3161,7 +3182,7 @@ function cf2Open(startId){
   ov.innerHTML = `<button class="cf2-x" aria-label="Close">✕</button><div class="cf2-stage" id="cf2Stage"></div>
     <div class="cf2-cap" id="cf2Cap"></div><input class="cf2-scrub" id="cf2Scrub" type="range" min="0" max="${CF2.albums.length - 1}" step="1" aria-label="Albums">`;
   ov.className = "cflow show"; CF2.open = true; CF2.flipped = false; CF2.capKey = ""; CF2.els.clear();
-  let i = startId ? CF2.albums.findIndex(a => a.id === startId) : -1;
+  let i = startId ? CF2.albums.findIndex(a => a.id === startId || (a.keys && a.keys.includes(startId))) : -1;
   if (i < 0) i = Math.floor((CF2.albums.length - 1) / 2);
   CF2.pos = CF2.target = i; CF2.v = 0;
   cf2Size(); cf2Layout(); cf2Caption();
@@ -3288,7 +3309,7 @@ function bindCoverFlow(){
 }
 
 /* ---------------- appearance: dark mode + colours from the album cover ---------------- */
-const TH = { mode: store.get("om_theme") || "light", tint: store.get("om_tint") === "1", cache: new Map(), url: null };
+const TH = { mode: store.get("om_theme") || "light", tint: true /* always coloured by the playing album */, cache: new Map(), url: null };
 const darkMq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
 const isDark = () => TH.mode === "dark" || (TH.mode === "auto" && darkMq && darkMq.matches);
 function coverColor(url){
@@ -3360,7 +3381,6 @@ async function themeApply(){
 }
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener("change", () => { if (TH.mode === "auto") themeApply(); });
 function themeCycle(){ TH.mode = TH.mode === "light" ? "dark" : TH.mode === "dark" ? "auto" : "light"; store.set("om_theme", TH.mode); themeApply(); }
-function tintToggle(){ TH.tint = !TH.tint; store.set("om_tint", TH.tint ? "1" : "0"); themeApply(); if (TH.tint && !(st.player && st.player.item)) toast("Play a song to see its colours"); }
 
 /* =================== Listening features ===================
    Up Next queue · gapless + crossfade · equalizer · sleep timer · lyrics ·
