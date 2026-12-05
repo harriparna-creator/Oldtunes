@@ -896,7 +896,7 @@ const SCOPES = [
 // Inside the Old Tunes iPhone app, the native shell sets window.OT_NATIVE and runs Spotify sign-in in the
 // system sign-in sheet. Spotify sends the result to this page (the https address you registered); when the
 // sign-in was started by the app, this page just hands the result straight back to the app.
-const BUILD = "20261204235051";      // changes with every update; used to pick up new versions straight away
+const BUILD = "20261205072307";      // changes with every update; used to pick up new versions straight away
 const NATIVE = window.OT_NATIVE || null;
 const BOUNCE = (() => {
   const p = new URLSearchParams(location.search);
@@ -2790,5 +2790,87 @@ async function start(){
 }
 if (!BOUNCE) { start(); setTimeout(checkForUpdate, 1500); }
 </script>
+<style id="miniWheelCss">
+/* mini scroll wheel: appears while a list is in use, fades away when idle */
+.mw{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;z-index:40;
+  background:radial-gradient(circle at 50% 50%,transparent 0 13px,rgba(255,255,255,.55) 14px,rgba(235,235,240,.62) 32px,rgba(255,255,255,.4) 33px);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 6px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.8);
+  opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .35s ease,transform .35s cubic-bezier(.3,1.4,.5,1);touch-action:none;user-select:none;-webkit-user-select:none}
+.mw.on{opacity:1;transform:scale(1);pointer-events:auto}
+.mw.drag{transform:scale(1.06)}
+.mw.leaving{pointer-events:auto}
+.mw i{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;
+  background:linear-gradient(#fdfdfd,#d9d9de);box-shadow:0 0 0 .5px rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.2)}
+.mw.press i{background:linear-gradient(#d4d4da,#f2f2f4)}
+.mw b{position:absolute;left:50%;top:4px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:rgba(0,0,0,.35);transform-origin:1.5px 29px;transition:transform .08s linear}
+body.dark .mw,.ip-dark .mw,[data-theme=dark] .mw{background:radial-gradient(circle at 50% 50%,transparent 0 13px,rgba(60,60,66,.6) 14px,rgba(40,40,46,.66) 32px,rgba(70,70,78,.45) 33px);box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.45)}
+body.dark .mw i,.ip-dark .mw i,[data-theme=dark] .mw i{background:linear-gradient(#55555c,#2c2c31);box-shadow:0 0 0 .5px rgba(255,255,255,.18)}
+body.dark .mw b,.ip-dark .mw b,[data-theme=dark] .mw b{background:rgba(255,255,255,.5)}
+.ip-row.ws{background:linear-gradient(var(--ip-hl1,#7fc2fb) 0%,var(--ip-hl2,#3f97f0) 49%,var(--ip-hl3,#2a7fe4) 51%,var(--ip-hl2,#3d8fe9) 100%)!important;color:#fff!important;border-color:transparent!important}
+.ip-row.ws small,.ip-row.ws .ip-val,.ip-row.ws .ip-no,.ip-row.ws .ip-more{color:rgba(255,255,255,.88)!important}
+.ip-row.ws .ip-chev{border-color:#fff!important}
+.ip-row.ws .ip-spk,.ip-row.ws .ip-star{fill:#fff;color:#fff}
+</style>
+<script>
+/* ---------- mini scroll wheel ----------
+   A small wheel in the corner that shows up as soon as you scroll a list and fades out after a moment.
+   Circle your thumb around it to step through the rows one by one; press the centre to open the highlighted row. */
+(function miniWheel(){
+  const STEP = 24, IDLE = 2200;                      // degrees per row, ms before it fades
+  let w, stack, hideT = 0, sel = null, drag = null, angle = 0;
+  const topPage = () => (typeof IP !== "undefined" && IP.on !== false && IP.stack.length) ? IP.stack[IP.stack.length - 1].el : null;
+  const rows = pg => [...pg.querySelectorAll(".ip-row")].filter(r => r.offsetParent && r.getBoundingClientRect().height > 0);
+  const usable = pg => pg && !pg.classList.contains("np") && rows(pg).length >= 6;
+  function show(){ const pg = topPage(); if (!usable(pg)) return hide(); w.classList.add("on"); clearTimeout(hideT); hideT = setTimeout(() => { if (!drag) hide(); }, IDLE); }
+  function hide(){ clearTimeout(hideT); if (w.classList.contains("on")) { w.classList.add("leaving"); setTimeout(() => w.classList.remove("leaving"), 450); } w.classList.remove("on", "drag", "press"); setSel(null); }   // "leaving" keeps catching taps for a moment so none fall through
+  function setSel(r){ if (sel && sel !== r) sel.classList.remove("ws"); sel = r; if (r) r.classList.add("ws"); }
+  function inView(pg, r){ const a = pg.getBoundingClientRect(), b = r.getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= a.bottom - 70; }
+  function firstVisible(pg, list){ const top = pg.getBoundingClientRect().top; return list.find(r => r.getBoundingClientRect().bottom > top + 8) || list[0]; }
+  function step(dir){
+    const pg = topPage(); if (!usable(pg)) return;
+    const list = rows(pg); let i = sel ? list.indexOf(sel) : -1;
+    if (i < 0 || !inView(pg, sel)) i = list.indexOf(firstVisible(pg, list)) - (dir > 0 ? 1 : -1);
+    i = Math.max(0, Math.min(list.length - 1, i + dir));
+    const r = list[i]; if (r === sel) return;
+    setSel(r);
+    const a = pg.getBoundingClientRect(), b = r.getBoundingClientRect(), pad = 70;   // keep clear of the wheel itself
+    if (b.top < a.top + 4) pg.scrollTop -= (a.top + 4 - b.top);
+    else if (b.bottom > a.bottom - pad) pg.scrollTop += b.bottom - (a.bottom - pad);
+    if (navigator.vibrate) navigator.vibrate(4);
+  }
+  const ang = e => { const c = w.getBoundingClientRect(); return Math.atan2(e.clientY - (c.top + c.height / 2), e.clientX - (c.left + c.width / 2)) * 180 / Math.PI; };
+  function init(){
+    stack = document.getElementById("ipStack"); if (!stack) return setTimeout(init, 300);
+    w = document.createElement("div"); w.className = "mw"; w.innerHTML = "<b></b><i></i>"; stack.appendChild(w);
+    const tick = w.querySelector("b");
+    stack.addEventListener("scroll", e => { if (e.target !== w && !drag) show(); }, true);
+    w.addEventListener("pointerdown", e => {
+      e.preventDefault(); e.stopPropagation(); w.setPointerCapture(e.pointerId);
+      const c = w.getBoundingClientRect(), d = Math.hypot(e.clientX - (c.left + c.width / 2), e.clientY - (c.top + c.height / 2));
+      drag = { a: ang(e), acc: 0, centre: d < 15, moved: false }; w.classList.add(drag.centre ? "press" : "drag"); clearTimeout(hideT);
+    });
+    w.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const a = ang(e); let d = a - drag.a; if (d > 180) d -= 360; if (d < -180) d += 360;
+      drag.a = a; drag.acc += d; angle += d; tick.style.transform = `rotate(${angle}deg)`;
+      if (Math.abs(drag.acc) > 6) { drag.moved = true; w.classList.remove("press"); w.classList.add("drag"); }
+      while (drag.acc >= STEP) { drag.acc -= STEP; step(1); }       // clockwise = down the list
+      while (drag.acc <= -STEP) { drag.acc += STEP; step(-1); }
+    });
+    const end = e => {
+      if (!drag) return; const d = drag; drag = null; w.classList.remove("drag", "press");
+      if (d.centre && !d.moved && sel) { const r = sel; r.click(); clearTimeout(hideT); hideT = setTimeout(hide, 400); return; }   // stay put briefly so the tap does not fall through to the row underneath
+      show();
+    };
+    w.addEventListener("pointerup", end); w.addEventListener("pointercancel", end);
+    w.addEventListener("click", e => e.stopPropagation());
+    // leaving the page or opening something hides it
+    new MutationObserver(() => { if (w.classList.contains("on") && !usable(topPage())) hide(); if (sel && !sel.isConnected) sel = null; }).observe(stack, { childList: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+</script>
+
 </body>
 </html>
