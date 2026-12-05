@@ -3728,21 +3728,30 @@ body.dark .mw b,.ip-dark .mw b,[data-theme=dark] .mw b{background:rgba(255,255,2
   const usable = pg => pg && !pg.classList.contains("np") && rows(pg).length >= 6;
   function show(){ const pg = topPage(); if (!usable(pg)) return hide(); w.classList.add("on"); clearTimeout(hideT); hideT = setTimeout(() => { if (!drag) hide(); }, IDLE); }
   function hide(){ clearTimeout(hideT); if (w.classList.contains("on")) { w.classList.add("leaving"); setTimeout(() => w.classList.remove("leaving"), 450); } w.classList.remove("on", "drag", "press"); setSel(null); }   // "leaving" keeps catching taps for a moment so none fall through
-  function setSel(r){ if (sel && sel !== r) sel.classList.remove("ws"); sel = r; if (r) r.classList.add("ws"); }
-  function inView(pg, r){ const a = pg.getBoundingClientRect(), b = r.getBoundingClientRect(); return b.top >= a.top - 1 && b.bottom <= a.bottom - 70; }
-  function firstVisible(pg, list){ const top = pg.getBoundingClientRect().top; return list.find(r => r.getBoundingClientRect().bottom > top + 8) || list[0]; }
+  let selIdx = -1;
+  function setSel(r, i){ if (sel && sel !== r) sel.classList.remove("ws"); sel = r; selIdx = r ? (i ?? selIdx) : -1; if (r) r.classList.add("ws"); }
+  // the part of the list you can actually see: above the wheel, inside the screen
+  function view(pg){ const a = pg.getBoundingClientRect(), vh = (window.visualViewport ? visualViewport.height : innerHeight);
+    return { top: a.top, bottom: Math.min(a.bottom, vh) - 72 }; }
   function step(dir){
     const pg = topPage(); if (!usable(pg)) return;
-    const list = rows(pg); let i = sel ? list.indexOf(sel) : -1;
-    if (i < 0 || !inView(pg, sel)) i = list.indexOf(firstVisible(pg, list)) - (dir > 0 ? 1 : -1);
+    const list = rows(pg), v = view(pg);
+    if (sel && !sel.isConnected) sel = list[selIdx] || null;          // the list was redrawn: keep our place by position
+    let i = sel ? list.indexOf(sel) : -1;
+    if (i >= 0) { const b = sel.getBoundingClientRect(); if (b.bottom < v.top - 2 || b.top > v.bottom + 72) i = -1; }   // only re-anchor if you scrolled it right away
+    if (i < 0) { const f = list.findIndex(r => r.getBoundingClientRect().bottom > v.top + 8); i = (f < 0 ? 0 : f) - dir; }
     i = Math.max(0, Math.min(list.length - 1, i + dir));
     const r = list[i]; if (r === sel) return;
-    setSel(r);
-    const a = pg.getBoundingClientRect(), b = r.getBoundingClientRect(), pad = 70;   // keep clear of the wheel itself
-    if (b.top < a.top + 4) pg.scrollTop -= (a.top + 4 - b.top);
-    else if (b.bottom > a.bottom - pad) pg.scrollTop += b.bottom - (a.bottom - pad);
+    setSel(r, i);
+    const b = r.getBoundingClientRect();
+    let d = 0;
+    if (b.top < v.top + 2) d = b.top - v.top - 2;
+    else if (b.bottom > v.bottom) d = b.bottom - v.bottom;
+    if (d) pg.scrollTop = Math.round(pg.scrollTop + d);
     if (navigator.vibrate) navigator.vibrate(4);
   }
+  // iOS ignores scrollTop while a flick is still coasting, so stop the coasting first
+  function stopMomentum(pg){ if (!pg) return; const t = pg.scrollTop; pg.style.overflowY = "hidden"; void pg.offsetHeight; pg.style.overflowY = ""; pg.scrollTop = t; }
   const ang = e => { const c = w.getBoundingClientRect(); return Math.atan2(e.clientY - (c.top + c.height / 2), e.clientX - (c.left + c.width / 2)) * 180 / Math.PI; };
   function init(){
     stack = document.getElementById("ipStack"); if (!stack) return setTimeout(init, 300);
@@ -3752,7 +3761,7 @@ body.dark .mw b,.ip-dark .mw b,[data-theme=dark] .mw b{background:rgba(255,255,2
     w.addEventListener("pointerdown", e => {
       e.preventDefault(); e.stopPropagation(); w.setPointerCapture(e.pointerId);
       const c = w.getBoundingClientRect(), d = Math.hypot(e.clientX - (c.left + c.width / 2), e.clientY - (c.top + c.height / 2));
-      drag = { a: ang(e), acc: 0, centre: d < 15, moved: false }; w.classList.add(drag.centre ? "press" : "drag"); clearTimeout(hideT);
+      stopMomentum(topPage()); drag = { a: ang(e), acc: 0, centre: d < 15, moved: false }; w.classList.add(drag.centre ? "press" : "drag"); clearTimeout(hideT);
     });
     w.addEventListener("pointermove", e => {
       if (!drag) return;
@@ -3770,7 +3779,7 @@ body.dark .mw b,.ip-dark .mw b,[data-theme=dark] .mw b{background:rgba(255,255,2
     w.addEventListener("pointerup", end); w.addEventListener("pointercancel", end);
     w.addEventListener("click", e => e.stopPropagation());
     // leaving the page or opening something hides it
-    new MutationObserver(() => { if (w.classList.contains("on") && !usable(topPage())) hide(); if (sel && !sel.isConnected) sel = null; }).observe(stack, { childList: true });
+    new MutationObserver(() => { if (w.classList.contains("on") && !usable(topPage())) hide(); }).observe(stack, { childList: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
